@@ -1,9 +1,9 @@
-title: "Porsche"
-type: "Publicidad"
-poster: /src/assets/videos/porsche.jpg
-note: "(Publicidad no oficial)"
+title: Porsche
+type: Publicidad
+poster: /src/assets/videos/img-2300.jpg
+note: (Publicidad no oficial)
 credits:
-  - role: "Dirigido, filmado y editado por"
-    name: "Agustín Camacho y Agustín Caputi"
+  - role: Dirigido, filmado y editado por
+    name: Agustín Camacho y Agustín Caputi
 soon: true
 hidden: false
