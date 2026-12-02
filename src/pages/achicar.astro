@@ -1,6 +1,6 @@
 ---
-// Herramienta para Agustín: achica fotos en el navegador (sin subirlas a ningún lado) para que entren en el
-// editor, que no sube archivos de más de 3 MB. No está en el menú ni en Google; el link está en el editor.
+// Herramienta para Agustín: achica fotos en el navegador (sin subirlas a ningún lado). El editor sube hasta 20 MB
+// por archivo, pero cientos de originales llenarían el repo. No está en el menú ni en Google; el link está en el editor.
 import Base from '../layouts/Base.astro';
 import { titleFit } from '../lib/optical';
 ---
@@ -10,8 +10,8 @@ import { titleFit } from '../lib/optical';
     <span class="caps mute">Herramienta</span>
     <h1 class="title wide fit" style={`--fit: ${titleFit('Achicar fotos')}`}>Achicar fotos</h1>
     <p>
-      El editor no sube fotos de más de 3 MB. Arrastrá acá todas las fotos juntas, aunque sean cientos: se achican en tu
-      compu, sin subirse a ningún lado, y te llevás un .zip con todas listas para el editor.
+      Para fotos de más de 20 MB, o para subir muchas sin llenar tu web. Arrastrá acá todas las fotos juntas, aunque sean
+      cientos: se achican en tu compu, sin subirse a ningún lado, y te llevás un .zip con todas listas para el editor.
     </p>
 
     <label class="drop" data-drop>
