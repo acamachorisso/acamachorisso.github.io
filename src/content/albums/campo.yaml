@@ -1,19 +1,9 @@
-title: "Campo"
-cover: /src/assets/fotos/campo/portada.jpg
+title: Campo
+cover: /src/assets/fotos/img-1903.jpg
 photos:
-  - /src/assets/fotos/campo/cam-01.jpg
-  - /src/assets/fotos/campo/cam-02.jpg
-  - /src/assets/fotos/campo/cam-03.jpg
-  - /src/assets/fotos/campo/cam-04.jpg
-  - /src/assets/fotos/campo/cam-05.jpg
-  - /src/assets/fotos/campo/cam-06.jpg
-  - /src/assets/fotos/campo/cam-07.jpg
-  - /src/assets/fotos/campo/cam-08.jpg
-  - /src/assets/fotos/campo/cam-09.jpg
-  - /src/assets/fotos/campo/cam-10.jpg
-  - /src/assets/fotos/campo/cam-11.jpg
-  - /src/assets/fotos/campo/cam-12.jpg
-  - /src/assets/fotos/campo/cam-13.jpg
-  - /src/assets/fotos/campo/cam-14.jpg
-  - /src/assets/fotos/campo/cam-15.jpg
+  - /src/assets/fotos/img-1903.jpg
+  - /src/assets/fotos/img-1902.jpg
+  - /src/assets/fotos/img-1920.jpg
+  - /src/assets/fotos/img-1933.jpg
+  - /src/assets/fotos/img-1938.jpg
 hidden: false
