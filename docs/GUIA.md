@@ -13,8 +13,8 @@ Si algo quedó mal cargado (por ejemplo, una foto que falta o un link de YouTube
 ## Entrar al editor
 
 1. Abrí **https://app.pagescms.org**.
-2. Tocá **Sign in with GitHub** y entrá con tu cuenta `acamachorisso`.
-3. Elegí el proyecto **acamachorisso.github.io**. Si no aparece en la lista, entrá directo a **https://app.pagescms.org/acamachorisso/acamachorisso.github.io/main** y guardalo en favoritos.
+2. Tocá **Iniciar sesión con GitHub** (o *Sign in with GitHub*) y entrá con tu cuenta `acamachorisso`.
+3. Elegí el proyecto **acamachorisso.github.io**. Si no aparece en la lista, entrá directo a **https://app.pagescms.org/github/acamachorisso/acamachorisso.github.io/main** y guardalo en favoritos. La dirección cambió el 1/12/2026 con la versión nueva del editor: si tenías guardada una sin `/github/`, ahora da "Página no encontrada".
 
 A la izquierda vas a ver:
 
@@ -175,6 +175,16 @@ El archivo pesa más de 3 MB, el máximo que sube el editor (el mensaje lo pone 
 
 - **Fotos**: achicalas en **https://acamachorisso.github.io/achicar/** (ver [Antes de subir](#antes-de-subir-exportá-bien-las-fotos)).
 - **Videos**: subilos desde GitHub (ver [Videos de más de 3 MB](#videos-de-más-de-3-mb)).
+
+## Si el editor no abre
+
+Si dice **"No se pudo iniciar la aplicación"** o **"Could not start the app"**, el navegador quedó con una versión vieja del editor guardada:
+
+1. Recargá sin usar lo guardado: **Ctrl + Shift + R** en Windows, **Cmd + Shift + R** en Mac. En el celular, cerrá la pestaña y abrila de nuevo.
+2. Si sigue igual, probá en una ventana de incógnito. Si ahí anda, borrá los datos del sitio: en Chrome, tocá el ícono a la izquierda de la dirección → **Configuración del sitio** → **Borrar datos**.
+3. Si dice **"Página no encontrada"**, la dirección es vieja: entrá por **https://app.pagescms.org** (ver [Entrar al editor](#entrar-al-editor)).
+
+Si nada de eso anda, el problema es del editor y no de tu web, que sigue online igual: avisale a Juani.
 
 ## Si algo no se publica
 
