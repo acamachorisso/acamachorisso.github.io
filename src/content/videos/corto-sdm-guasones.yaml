@@ -1,10 +1,10 @@
-title: "SDM (Guasones)"
+title: SDM (Guasones)
 file: /videos/sdm-guasones.mp4
-poster: /src/assets/videos/sdm-guasones.jpg
+poster: /src/assets/videos/portada-guasones.jpg
 credits:
-  - role: "Edición y Color"
-    name: "Agustín Camacho"
-  - role: "Cámara"
-    name: "Juan Andrés Nin"
+  - role: Edición y Color
+    name: Agustín Camacho
+  - role: Cámara
+    name: Juan Andrés Nin
 soon: false
 hidden: false
