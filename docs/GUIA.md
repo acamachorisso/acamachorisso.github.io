@@ -36,7 +36,7 @@ El editor sale en el idioma de tu navegador. Si lo ves en inglés, el nombre del
 - **Subir** (*Upload*): subir desde la compu. **Seleccionar** (*Select*): elegir algo ya subido. **Agregar elemento** (*Add item*): sumar un renglón a una lista. **Requerido**: obligatorio.
 - **Volver a la lista**: tocá el nombre de la sección arriba a la izquierda (por ejemplo, *Álbumes de fotos*).
 - **Ocultar** y **Próximamente** son interruptores: se tocan para prenderlos o apagarlos.
-- **No muevas fotos ni videos a otra carpeta en Medios**: los álbumes y videos que los usan los siguen buscando en el lugar viejo y la publicación se frena.
+- **No muevas fotos ni videos a otra carpeta en Medios**: los álbumes y videos que los usan los siguen buscando en el lugar viejo y la publicación se frena. Para mover o borrar fotos usá [Ordenar fotos](#borrar-o-mover-muchas-fotos-juntas), que además las mueve de a muchas.
 - **No uses Cambiar nombre**: cambia la dirección del álbum o video y lo saca de su categoría o sección. Para cambiar el nombre que se ve, editá el campo Nombre o Título.
 
 ## Fotos
@@ -73,12 +73,27 @@ Los álbumes se ordenan **adentro de cada categoría**: **Categorías de fotos**
 - **Ordenar**: arrastralas.
 - **Sacar una foto**: tocá el tacho abajo a la derecha de la miniatura y guardá. Deja de verse en la web.
 
-Sacar una foto del álbum **no la borra**: sigue guardada y ocupa lugar. Para borrarla del todo, andá a **Medios → Fotos de los álbumes**, buscala y tocá **⋮ → Eliminar**. Borrá solo fotos que ya sacaste de todos los álbumes. Si borrás una que un álbum todavía usa, la publicación se frena con un aviso. Ojo: ese mismo menú con Eliminar aparece en la ventana de **Seleccionar**; cuando elegís fotos, tocá la foto, no los tres puntos.
+Sacar una foto del álbum **no la borra**: sigue guardada y ocupa lugar. Para borrarla del todo, usá [Ordenar fotos](#borrar-o-mover-muchas-fotos-juntas): en **Sin usar en la web** están todas las que ya no usa ningún álbum. Ojo en el editor: en la ventana de **Seleccionar** aparece un menú **⋮** con **Eliminar**; cuando elegís fotos, tocá la foto, no los tres puntos.
 
 ### Ocultar o borrar un álbum
 
 - **Ocultar (sin borrarlo)**: prendé el interruptor y guardá. No se ve, pero queda guardado para después.
-- **Borrar**: en la lista de álbumes, **⋮ → Eliminar**. Si sigue en la lista de su categoría, no pasa nada: se ignora (igual podés sacarlo de ahí para que quede prolijo). Después borrá sus fotos desde Medios si no las vas a usar.
+- **Borrar**: en la lista de álbumes, **⋮ → Eliminar**. Si sigue en la lista de su categoría, no pasa nada: se ignora (igual podés sacarlo de ahí para que quede prolijo). Después, si no vas a usar sus fotos, borralas desde [Ordenar fotos](#borrar-o-mover-muchas-fotos-juntas).
+
+### Borrar o mover muchas fotos juntas
+
+En el editor, borrar y mover fotos se hace de a una. Para hacerlo con muchas está **https://acamachorisso.github.io/ordenar/** (guardala en favoritos). Usa la misma clave que [Subir videos](#videos-de-más-de-20-mb): si ya la creaste en ese navegador, no la pide de nuevo.
+
+1. Arriba, elegí la carpeta. **Sin usar en la web** junta las fotos que no están en ningún álbum ni página: se pueden borrar sin que cambie nada.
+2. Tocá las fotos para elegirlas: se marcan con una tilde. Con **Shift** se eligen todas las que hay entre dos, y **Elegir todas** marca la carpeta entera.
+3. En la barra de abajo: **Mover a…** (elegí la carpeta o escribí el nombre de una nueva) o **Borrar**.
+
+Mientras se guarda podés seguir eligiendo otras: las acciones se hacen en orden, una atrás de la otra, y abajo dice cómo salió cada una.
+
+- **Mover** cambia la foto también en los álbumes y páginas que la usan, así que nada se rompe. Las carpetas son para ordenarte vos: en la web no se notan.
+- **Borrar** saca las fotos de los álbumes donde estaban. No deja borrar una **portada** ni todas las fotos de un álbum: primero elegí otra portada en el editor, o borrá el álbum.
+- Si hay fotos que la web no encuentra (por ejemplo, porque las moviste en **Medios**), arriba aparece un aviso con el botón **Arreglar**.
+- Si tenés el editor abierto, recargalo para ver los cambios.
 
 ### Categorías de fotos (Viajes, Trabajos, Personales…)
 
@@ -120,7 +135,7 @@ El editor no sube archivos de más de 20 MB. Para esos está **https://acamachor
 
 En el editor, la vista previa de un video de más de 25 MB se corta: está guardado en partes y en la web se ve entero.
 
-**La primera vez** la página te pide una clave de tu cuenta de GitHub. Tocá **crear la clave en GitHub** (ya viene casi completa), en **Repository access** elegí **Only select repositories** y marcá **acamachorisso.github.io**, tocá **Generate token**, copiá la clave (empieza con `github_pat_`) y pegala en la página. Queda guardada en ese navegador; en otra compu hay que pegarla de nuevo.
+**La primera vez** la página te pide una clave de tu cuenta de GitHub. Tocá **crear la clave en GitHub** (ya viene casi completa), en **Repository access** elegí **Only select repositories** y marcá **acamachorisso.github.io**, tocá **Generate token**, copiá la clave (empieza con `github_pat_`) y pegala en la página. Queda guardada en ese navegador y sirve también para Ordenar fotos; en otra compu hay que pegarla de nuevo.
 
 Toda la web (fotos y videos) puede pesar hasta 1 GB, lo máximo que publica GitHub. Si se pasa, la publicación se frena y dice qué videos pesan más: borrá los que ya no uses desde **Medios**. Los **videos largos** (proyectos, videoclips) conviene subirlos a YouTube y usar el link: se ven mejor con cualquier conexión.
 
@@ -202,7 +217,7 @@ Si nada de eso anda, el problema es del editor y no de tu web, que sigue online 
 1. Entrá a **https://github.com/acamachorisso/acamachorisso.github.io/actions** con tu cuenta de GitHub (sin entrar, no se ven los mensajes).
 2. El último intento con una **cruz roja** es el que falló. Tocalo y después tocá **build**.
 3. Buscá el mensaje en español. Dice qué archivo y qué campo arreglar. Por ejemplo:
-   - `albums → italia` · `photos.3: No encuentro esa imagen…` → en el álbum Italia, la foto número 4 (se cuenta desde 0) no está.
+   - `albums → italia` · `photos.3: No encuentro esa imagen…` → en el álbum Italia, la foto número 4 (se cuenta desde 0) no está. Si la moviste de carpeta, abrí [Ordenar fotos](#borrar-o-mover-muchas-fotos-juntas) y tocá **Arreglar**.
    - `videos → dvd` · `Cada video lleva un link de YouTube o un archivo MP4, no los dos.`
 4. Arreglalo en el editor y guardá. Se vuelve a publicar solo.
 

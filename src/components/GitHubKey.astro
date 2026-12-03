@@ -1,0 +1,43 @@
+---
+// El paso de la clave de GitHub para las herramientas que guardan cambios en la web (/subir/ y /ordenar/).
+// Se crea una sola vez y queda guardada en el navegador: sirve para las dos. La maneja src/lib/github-client.ts.
+import { REPO } from '../config';
+
+const [owner, repoName] = REPO.split('/');
+// Link para crear la clave con casi todo completo (nombre, cuenta, sin vencimiento y permiso para guardar archivos).
+// El proyecto no se puede completar desde el link: por eso el paso 2.
+const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({
+  name: 'Herramientas de la web',
+  description: 'Para acamachorisso.github.io/subir y /ordenar',
+  target_name: owner,
+  expires_in: 'none',
+  contents: 'write',
+})}`;
+---
+
+<p class="mute" data-checking hidden>Revisando tu clave de GitHub…</p>
+
+<section class="key" aria-labelledby="clave-titulo" data-setup hidden>
+  <h2 class="caps" id="clave-titulo">La primera vez: tu clave de GitHub</h2>
+  <p>
+    Para guardar cambios en tu web, esta página necesita una clave de tu cuenta de GitHub. Se crea una sola vez, queda
+    guardada en este navegador y sirve para Subir videos y para Ordenar fotos.
+  </p>
+  <ol>
+    <li>
+      Entrá a <a href={tokenUrl} target="_blank" rel="noopener">crear la clave en GitHub</a> con tu cuenta{' '}
+      <strong>{owner}</strong>. Ya viene casi completa.
+    </li>
+    <li>En <strong>Repository access</strong>, elegí <strong>Only select repositories</strong> y marcá <strong>{repoName}</strong>.</li>
+    <li>Abajo de todo, tocá <strong>Generate token</strong> y copiá la clave: empieza con <code>github_pat_</code>.</li>
+    <li>Pegala acá y tocá Guardar.</li>
+  </ol>
+  <form class="key-form" data-key-form>
+    <div class="field">
+      <label class="caps" for="clave">Clave</label>
+      <input id="clave" type="password" autocomplete="off" spellcheck="false" required data-key-input />
+    </div>
+    <button class="btn solid caps" type="submit">Guardar</button>
+  </form>
+  <p class="form-error" role="alert" data-key-error hidden></p>
+</section>

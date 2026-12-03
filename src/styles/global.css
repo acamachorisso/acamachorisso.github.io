@@ -1554,6 +1554,272 @@ a.short:focus-visible img {
   color: var(--fg);
 }
 
+/* ---------- Ordenar fotos (herramienta para Agustín, /ordenar/) ---------- */
+
+.sort .sort-folders,
+.sort .sort-view {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.sort-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sort .sort-group > p {
+  flex-basis: 100%;
+  max-width: none;
+  font-size: 13px;
+}
+.sort-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.sort-chip:hover {
+  border-color: var(--accent);
+}
+.sort-chip[aria-pressed='true'] {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+.sort-chip[aria-pressed='true'] .mute {
+  color: inherit;
+  opacity: 0.6;
+}
+.sort-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+}
+.sort-head h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.sort .sort-head p {
+  max-width: none;
+  font-size: 15px;
+}
+.sort .sort-head-btns {
+  display: flex;
+  gap: 20px;
+}
+.sort-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 20px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sort-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sort-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--panel);
+  outline: 3px solid transparent;
+  outline-offset: -3px;
+  transition: opacity 0.2s;
+}
+/* El círculo de arriba a la izquierda: vacío, o celeste con una tilde si la foto está elegida. */
+.sort-card::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35) center / 14px no-repeat;
+}
+.sort-card[aria-pressed='true'] img {
+  outline-color: var(--accent);
+  opacity: 0.7;
+}
+.sort-card[aria-pressed='true']::after {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+.sort-card:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.sort-card:disabled::after {
+  display: none;
+}
+.sort-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.sort-name,
+.sort-use {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.sort-use {
+  color: var(--mute);
+  font-size: 13px;
+}
+/* La barra de las fotos elegidas queda pegada abajo mientras se baja por la lista. */
+.sort-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 14px 20px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.sort .sort-bar p {
+  font-size: 16px;
+}
+.sort-bar-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.sort-bar .btn {
+  height: 44px;
+  padding: 0 20px;
+}
+.sort-warn {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 28px;
+  border: 1px solid rgba(255, 180, 168, 0.6);
+}
+.sort-warn h2 {
+  margin: 0;
+  font-size: 15px;
+  color: #ffb4a8;
+}
+.sort .sort-warn p,
+.sort-warn ul {
+  max-width: none;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.sort-warn ul {
+  padding-left: 1.2em;
+}
+.sort-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 28px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+}
+.sort-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+.sort-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sort-dialog h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.sort-dialog fieldset {
+  display: flex;
+  flex-direction: column;
+  max-height: 40dvh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+}
+.sort-dialog legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 15px;
+}
+.sort-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.sort-option input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.sort-option:has(input:disabled) {
+  color: var(--mute);
+  cursor: default;
+}
+.sort .sort-dialog p {
+  max-width: none;
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+.sort .sort-dialog .form-error {
+  margin: 0;
+}
+.sort-dialog-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.sort-dialog-btns .btn {
+  height: 48px;
+}
+@media (max-width: 760px) {
+  .sort-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+  .sort-bar {
+    padding: 12px 16px;
+  }
+}
+
 /* ---------- Pie ---------- */
 
 .foot {

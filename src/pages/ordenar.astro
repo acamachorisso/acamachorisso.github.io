@@ -1,0 +1,807 @@
+---
+// Herramienta para Agustín: borrar o mover muchas fotos juntas, que en el editor se hace de a una.
+// Usa la API de GitHub con la misma clave que /subir/ (src/lib/github-client.ts). Cada acción es un solo commit y
+// cambia también las rutas en los álbumes, videos y textos de la web: así mover una foto no rompe nada (el editor
+// mueve el archivo pero deja la ruta vieja) y borrar una foto la saca de sus álbumes.
+// También avisa de las rutas que ya están rotas (fotos movidas desde el editor) y las arregla.
+// No está en el menú ni en Google; el link está en la guía.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { getImage } from 'astro:assets';
+import { parse } from 'yaml';
+import Base from '../layouts/Base.astro';
+import GitHubKey from '../components/GitHubKey.astro';
+import { REPO } from '../config';
+import { imagesIn, img, upTo } from '../lib/media';
+import { titleFit } from '../lib/optical';
+
+// Miniaturas de todas las fotos, por su identificador en git: así se encuentran aunque la foto cambie de carpeta.
+// Las que se suban después de esta publicación se ven desde GitHub, en tamaño original.
+const thumbs: Record<string, string> = {};
+await Promise.all(
+  imagesIn('/src/assets/').map(async (path) => {
+    const bytes = readFileSync(join(process.cwd(), path));
+    const sha = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+    const image = img(path);
+    thumbs[sha] = (await getImage({ src: image, width: upTo(image, 400), format: 'webp' })).src;
+  }),
+);
+
+// Las carpetas de fotos y los nombres de los campos salen de la configuración del editor, para hablar igual que él.
+type Field = { name: string; label?: string; type?: string; fields?: Field[] };
+type Entry = { path: string; type: string; fields?: Field[] };
+const config = parse(readFileSync(join(process.cwd(), '.pages.yml'), 'utf8')) as {
+  media: { input: string; label: string }[];
+  content: Entry[];
+};
+const roots = config.media.filter((m) => m.input.startsWith('src/assets/')).map((m) => ({ path: m.input, label: m.label }));
+const fields: Record<string, string> = {};
+for (const entry of config.content) {
+  const walk = (list: Field[] = []) =>
+    list.forEach((f) => {
+      if (f.type === 'image' && f.label) fields[`${entry.path}|${f.name}`] = f.label;
+      walk(f.fields);
+    });
+  walk(entry.fields);
+}
+// Cómo se llama una cosa de cada carpeta de contenido ("Álbum Campo"). Los textos de la web van sin nombre.
+const kinds: Record<string, string> = {
+  'src/content/albums': 'Álbum',
+  'src/content/photo-categories': 'Categoría',
+  'src/content/videos': 'Video',
+  'src/content/video-sections': 'Sección',
+  'src/data/site.yaml': '',
+};
+const data = { thumbs, roots, fields, kinds };
+---
+
+<Base title="Ordenar fotos" noindex>
+  <div class="simple wrap shrink upload sort" data-sort data-api="https://api.github.com" data-repo={REPO} data-branch="main" data-raw={`https://raw.githubusercontent.com/${REPO}`}>
+    <span class="caps mute">Herramienta</span>
+    <h1 class="title wide fit" style={`--fit: ${titleFit('Ordenar fotos')}`}>Ordenar fotos</h1>
+    <p>
+      Para borrar o mover muchas fotos juntas, que en el editor se hace de a una. Tocá las fotos para elegirlas y después
+      Mover o Borrar. Los álbumes se actualizan solos: mover una foto no rompe nada y borrarla la saca de sus álbumes.
+    </p>
+
+    <GitHubKey />
+
+    <div class="upload-main" data-main hidden>
+      <section class="sort-warn" aria-labelledby="rotas-titulo" data-broken hidden>
+        <h2 class="caps" id="rotas-titulo">Hay fotos que no se encuentran</h2>
+        <p>Por eso la web no se está actualizando. Están en:</p>
+        <ul data-broken-list></ul>
+        <p data-broken-note></p>
+        <button class="btn solid caps" type="button" data-fix>Arreglar</button>
+      </section>
+
+      <p class="mute" data-loading>Cargando tus fotos…</p>
+      <nav class="sort-folders" aria-label="Carpetas" data-folders></nav>
+
+      <section class="sort-view" aria-labelledby="carpeta-titulo" data-view hidden>
+        <div class="sort-head">
+          <h2 class="caps" id="carpeta-titulo" data-view-title></h2>
+          <p class="mute" data-view-info></p>
+          <p class="sort-head-btns">
+            <button class="text-button" type="button" data-all>Elegir todas</button>
+            <button class="text-button" type="button" data-none>Ninguna</button>
+          </p>
+        </div>
+        <ul class="sort-grid" data-grid></ul>
+      </section>
+
+      <ul class="shrink-out upload-out" aria-live="polite" data-log></ul>
+
+      <p class="shrink-note mute">
+        Si tenés el editor abierto, recargalo para ver los cambios. La web se publica sola en 1 o 2 minutos.
+        <button class="text-button" type="button" data-reload>Volver a cargar las fotos</button>
+      </p>
+      <p class="shrink-note mute">
+        <span data-who></span>
+        <button class="text-button" type="button" data-forget>Olvidar la clave en este navegador</button>
+      </p>
+
+      <div class="sort-bar" data-bar hidden>
+        <p data-bar-text></p>
+        <div class="sort-bar-btns">
+          <button class="btn solid caps" type="button" data-move>Mover a…</button>
+          <button class="btn caps" type="button" data-delete>Borrar</button>
+          <button class="text-button" type="button" data-none>Cancelar</button>
+        </div>
+      </div>
+    </div>
+    <noscript><p>Esta herramienta necesita JavaScript.</p></noscript>
+
+    <dialog class="sort-dialog" aria-labelledby="mover-titulo" data-move-dialog>
+      <form method="dialog" data-move-form>
+        <h2 class="caps" id="mover-titulo" data-move-title></h2>
+        <fieldset data-move-options>
+          <legend class="mute">¿A qué carpeta?</legend>
+        </fieldset>
+        <div class="field">
+          <label class="caps" for="carpeta-nueva">O una carpeta nueva</label>
+          <input id="carpeta-nueva" type="text" autocomplete="off" placeholder="Por ejemplo: rodaje-nike" data-move-new />
+        </div>
+        <p class="form-error" role="alert" data-move-error hidden></p>
+        <div class="sort-dialog-btns">
+          <button class="btn solid caps" type="submit" value="ok">Mover</button>
+          <button class="btn caps" type="button" data-close>Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="sort-dialog" aria-labelledby="borrar-titulo" data-delete-dialog>
+      <form method="dialog" data-delete-form>
+        <h2 class="caps" id="borrar-titulo" data-delete-title></h2>
+        <div class="sort-dialog-text" data-delete-text></div>
+        <div class="sort-dialog-btns">
+          <button class="btn solid caps" type="submit" value="ok" data-delete-ok>Borrar</button>
+          <button class="btn caps" type="button" data-close data-delete-cancel>Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+  <script is:inline type="application/json" id="ordenar-datos" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+</Base>
+
+<script>
+  import { gitHub, type TreeEntry } from '../lib/github-client';
+
+  type Data = {
+    thumbs: Record<string, string>;
+    roots: { path: string; label: string }[];
+    fields: Record<string, string>;
+    kinds: Record<string, string>;
+  };
+  /** Dónde se usa una foto: en un campo fijo (una portada) o en una lista (las fotos de un álbum). */
+  type Use = { file: string; line: number; field: string; list: boolean; parent: number; path: string; text: string };
+  type Photo = { path: string; sha: string; size: number; uses: Use[] };
+  type State = { photos: Map<string, Photo>; folders: string[]; texts: Map<string, string>; broken: Use[] };
+  type Job =
+    | { kind: 'move'; paths: string[]; dest: string }
+    | { kind: 'delete'; paths: string[] }
+    | { kind: 'fix'; fixes: Map<string, string> };
+
+  const $ = <T extends HTMLElement>(sel: string, from: ParentNode = document) => from.querySelector<T>(sel)!;
+  const $$ = <T extends HTMLElement>(sel: string, from: ParentNode = document) => [...from.querySelectorAll<T>(sel)];
+  const root = $('[data-sort]');
+  const gh = gitHub(root);
+  const data: Data = JSON.parse($('#ordenar-datos').textContent!);
+  const IMAGE = /\.(jpe?g|png|webp)$/i;
+  const CONTENT = /^src\/(content\/.+|data\/[^/]+)\.ya?ml$/;
+  const MB = 1024 * 1024;
+
+  const main = $('[data-main]');
+  const loading = $('[data-loading]');
+  const foldersNav = $('[data-folders]');
+  const view = $('[data-view]');
+  const grid = $<HTMLUListElement>('[data-grid]');
+  const log = $<HTMLUListElement>('[data-log]');
+  const bar = $('[data-bar]');
+
+  let state: State | null = null;
+  let current = '';
+  const selected = new Set<string>();
+  /** Fotos con una acción en camino ("Moviendo…", "Borrando…"): no se pueden elegir hasta que termine. */
+  const pending = new Map<string, string>();
+  let anchor: string | null = null;
+
+  // ---------- Texto ----------
+
+  const mb = (bytes: number) => `${(bytes / MB).toLocaleString('es', { maximumFractionDigits: 1 })} MB`;
+  const fotos = (n: number) => (n === 1 ? '1 foto' : `${n} fotos`);
+  const fileName = (path: string) => path.slice(path.lastIndexOf('/') + 1);
+  const parentOf = (path: string) => path.slice(0, path.lastIndexOf('/'));
+  const rootOf = (path: string) => data.roots.find((r) => path === r.path || path.startsWith(`${r.path}/`));
+  /** Nombre de una carpeta para Agustín: "campo", o el de la carpeta principal ("Portadas de videos"). */
+  const folderName = (folder: string) => {
+    const r = rootOf(folder);
+    return !r || folder === r.path ? (r?.label ?? folder) : folder.slice(r.path.length + 1);
+  };
+  /** "Mi Carpeta Ñandú" → "mi-carpeta-nandu", como hace el editor con los nombres. */
+  const safeName = (name: string) =>
+    name
+      .normalize('NFKD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  const byName = (a: string, b: string) => a.localeCompare(b, 'es', { numeric: true });
+
+  // ---------- Leer la web ----------
+
+  const texts = new Map<string, string>(); // Contenido de cada archivo de texto, por su identificador en git.
+
+  async function blobText(sha: string): Promise<string> {
+    if (!texts.has(sha)) {
+      const blob = await gh.request<{ content: string }>(`/git/blobs/${sha}`);
+      const bytes = Uint8Array.from(atob(blob.content.replace(/\s/g, '')), (c) => c.charCodeAt(0));
+      texts.set(sha, new TextDecoder().decode(bytes));
+    }
+    return texts.get(sha)!;
+  }
+
+  // Una línea de YAML con una foto: "cover: /src/assets/x.jpg" o, en una lista, "  - /src/assets/x.jpg".
+  const REF = /^(\s*)(-\s+)?(?:([\w-]+):\s+)?(["']?)(\/?src\/assets\/[^"'\s#]+)\4\s*(?:#.*)?$/;
+  const KEY_LINE = /^(\s*)(?:-\s+)?([\w-]+):\s*$/;
+
+  /** Las fotos que nombra un archivo de contenido, con la línea, el campo y si es parte de una lista. */
+  function refs(file: string, text: string): Use[] {
+    const lines = text.split('\n').map((l) => l.replace(/\r$/, ''));
+    const found: Use[] = [];
+    lines.forEach((line, i) => {
+      const m = REF.exec(line);
+      if (!m || !IMAGE.test(m[5])) return;
+      const [, indent, dash, key, , value] = m;
+      let field = key ?? '';
+      let parent = -1;
+      if (!key && dash) {
+        for (let j = i - 1; j >= 0; j--) {
+          const k = KEY_LINE.exec(lines[j]);
+          if (k && k[1].length <= indent.length) {
+            field = k[2];
+            parent = j;
+            break;
+          }
+        }
+      } else if (!key) return;
+      const use = { file, line: i, field, list: !key, parent, path: value.replace(/^\//, ''), text: '' };
+      use.text = describe(use, text);
+      found.push(use);
+    });
+    return found;
+  }
+
+  /** "Álbum Campo", "Portada · Video Turf" o "Retrato (Sobre mí)". */
+  function describe(use: Use, text: string): string {
+    const entry = use.file in data.kinds ? use.file : parentOf(use.file);
+    const kind = data.kinds[entry] ?? '';
+    const title = /^title:\s*(.+?)\s*$/m.exec(text)?.[1].replace(/^(["'])(.*)\1$/, '$2') ?? fileName(use.file).replace(/\.ya?ml$/, '');
+    const what = kind ? `${kind} ${title}` : '';
+    const field = data.fields[`${entry}|${use.field}`] ?? use.field;
+    if (use.list) return what || field;
+    return what ? `${field} · ${what}` : field;
+  }
+
+  /** Dónde se usa una foto, una vez por archivo: "Portada · Álbum Campo" y no también "Álbum Campo". */
+  function usedIn(photo: Photo): string[] {
+    const byFile = new Map<string, Use>();
+    for (const u of photo.uses) if (!byFile.has(u.file) || !u.list) byFile.set(u.file, u);
+    return [...new Set([...byFile.values()].map((u) => u.text))];
+  }
+
+  /** Todas las fotos y dónde se usan, según el árbol de archivos de un commit. */
+  async function read(tree: string): Promise<State> {
+    const { tree: entries } = await gh.request<{ tree: { path: string; type: string; sha: string; size?: number }[] }>(
+      `/git/trees/${tree}?recursive=1`,
+    );
+    const photos = new Map<string, Photo>();
+    const folders = new Set(data.roots.map((r) => r.path));
+    for (const e of entries) {
+      if (!rootOf(e.path)) continue;
+      if (e.type === 'tree') folders.add(e.path);
+      else if (e.type === 'blob' && IMAGE.test(e.path)) photos.set(e.path, { path: e.path, sha: e.sha, size: e.size ?? 0, uses: [] });
+    }
+    const content = entries.filter((e) => e.type === 'blob' && CONTENT.test(e.path));
+    const files = new Map(await Promise.all(content.map(async (e) => [e.path, await blobText(e.sha)] as const)));
+    const broken: Use[] = [];
+    for (const [file, text] of files) {
+      for (const use of refs(file, text)) {
+        const photo = photos.get(use.path);
+        if (photo) photo.uses.push(use);
+        else broken.push(use);
+      }
+    }
+    return { photos, folders: [...folders].sort(byName), texts: files, broken };
+  }
+
+  // ---------- Qué cambia cada acción ----------
+
+  /** Las fotos que se pueden borrar y las que no (las portadas y las que dejarían una lista vacía), con el motivo. */
+  function canDelete(s: State, paths: string[]) {
+    const ok = new Set<string>();
+    const blocked = new Map<string, string>();
+    for (const path of paths) {
+      const photo = s.photos.get(path);
+      if (!photo) continue;
+      const fixed = photo.uses.find((u) => !u.list);
+      if (fixed) blocked.set(path, `se usa en ${fixed.text}: elegí otra en el editor`);
+      else ok.add(path);
+    }
+    // Una lista (las fotos de un álbum) no puede quedar vacía: el álbum tiene que tener al menos una.
+    const groups = new Map<string, Use[]>();
+    for (const photo of s.photos.values()) {
+      for (const u of photo.uses) if (u.list) groups.set(`${u.file}#${u.parent}`, [...(groups.get(`${u.file}#${u.parent}`) ?? []), u]);
+    }
+    for (const group of groups.values()) {
+      if (group.every((u) => ok.has(u.path))) {
+        for (const u of group) {
+          ok.delete(u.path);
+          blocked.set(u.path, `${group.length === 1 ? 'es la única foto' : 'son todas las fotos'} de ${u.text}: si ya no lo querés, borralo primero en el editor`);
+        }
+      }
+    }
+    return { ok, blocked };
+  }
+
+  /** Los archivos de contenido con las rutas cambiadas (moves) y las líneas de las fotos borradas quitadas. */
+  function rewrite(s: State, moves: Map<string, string>, removed: Set<string>): TreeEntry[] {
+    const changes = new Map<string, string[]>();
+    const lines = (file: string) => {
+      if (!changes.has(file)) changes.set(file, s.texts.get(file)!.split('\n'));
+      return changes.get(file)!;
+    };
+    const uses = [...s.photos.values()].flatMap((p) => p.uses).concat(s.broken);
+    for (const u of uses) {
+      const to = moves.get(u.path);
+      if (to) {
+        const all = lines(u.file);
+        all[u.line] = all[u.line].replace(u.path, to);
+      } else if (removed.has(u.path) && u.list) {
+        lines(u.file)[u.line] = '\u0000'; // Se quita después, para no correr los números de línea.
+      }
+    }
+    return [...changes].map(([path, all]) => ({
+      path,
+      mode: '100644',
+      type: 'blob',
+      content: all.filter((l) => l !== '\u0000').join('\n'),
+    }));
+  }
+
+  /** Arma los cambios de una acción sobre el estado más nuevo de la web. Devuelve también qué contarle a Agustín. */
+  function changesFor(s: State, job: Job): { tree: TreeEntry[]; done: string; notes: string[] } {
+    const notes: string[] = [];
+    const gone = (paths: string[]) => {
+      const missing = paths.filter((p) => !s.photos.has(p));
+      if (missing.length) notes.push(`${fotos(missing.length)} ya no estaba${missing.length === 1 ? '' : 'n'}: ${missing.map(fileName).join(', ')}.`);
+    };
+    if (job.kind === 'move') {
+      gone(job.paths);
+      const tree: TreeEntry[] = [];
+      const moves = new Map<string, string>();
+      const taken = new Set(s.photos.keys());
+      for (const path of job.paths) {
+        const photo = s.photos.get(path);
+        if (!photo || parentOf(path) === job.dest) continue;
+        const name = fileName(path);
+        const dot = name.lastIndexOf('.');
+        let target = `${job.dest}/${name}`;
+        // Si ya hay una foto con ese nombre: si es la misma, queda una sola; si no, se agrega un número.
+        const same = s.photos.get(target)?.sha === photo.sha;
+        for (let n = 2; !same && taken.has(target); n++) target = `${job.dest}/${name.slice(0, dot)}-${n}${name.slice(dot)}`;
+        taken.add(target);
+        moves.set(path, target);
+        if (!same) tree.push({ path: target, mode: '100644', type: 'blob', sha: photo.sha });
+        tree.push({ path, mode: '100644', type: 'blob', sha: null });
+      }
+      tree.push(...rewrite(s, moves, new Set()));
+      return { tree, done: `${fotos(moves.size)} ${moves.size === 1 ? 'movida' : 'movidas'} a ${folderName(job.dest)}.`, notes };
+    }
+    if (job.kind === 'delete') {
+      gone(job.paths);
+      const { ok, blocked } = canDelete(s, job.paths);
+      for (const [path, why] of blocked) notes.push(`No se borró ${fileName(path)}: ${why}.`);
+      const tree: TreeEntry[] = [...ok].map((path) => ({ path, mode: '100644', type: 'blob', sha: null }));
+      tree.push(...rewrite(s, new Map(), ok));
+      return { tree, done: `${fotos(ok.size)} ${ok.size === 1 ? 'borrada' : 'borradas'}.`, notes };
+    }
+    const fixes = new Map([...job.fixes].filter(([from, to]) => s.broken.some((u) => u.path === from) && s.photos.has(to)));
+    return { tree: rewrite(s, fixes, new Set()), done: `${fixes.size === 1 ? 'Arreglada 1 foto' : `Arregladas ${fixes.size} fotos`}.`, notes };
+  }
+
+  // ---------- Acciones (de a una, en segundo plano) ----------
+
+  const jobs: { job: Job; message: string; item: HTMLLIElement }[] = [];
+  let running = false;
+
+  /** Pone una acción en la fila. `doing` va en la lista de abajo y `label`, en las fotos mientras tanto. */
+  function enqueue(job: Job, doing: string, label: string, message: string) {
+    const paths = job.kind === 'fix' ? [] : job.paths;
+    for (const p of paths) pending.set(p, label);
+    // Las que no se pudieron mover o borrar también se sueltan: ya se dijo por qué.
+    if (job.kind !== 'fix') selected.clear();
+    const item = logLine(doing);
+    jobs.push({ job, message, item });
+    render();
+    void work();
+  }
+
+  async function work() {
+    if (running) return;
+    running = true;
+    while (jobs.length) {
+      const { job, message, item } = jobs[0];
+      try {
+        let result: ReturnType<typeof changesFor> | undefined;
+        await gh.retry(() =>
+          gh.commit(message, async (tree) => {
+            result = changesFor(await read(tree), job);
+            return result.tree;
+          }),
+        );
+        setLog(item, result?.tree.length ? result.done : 'No había nada para cambiar.', result?.notes.join(' '));
+      } catch (e) {
+        const { text, askKey } = gh.explain(e);
+        setLog(item, 'No se pudo guardar.', text, true);
+        if (askKey) key.showSetup(text);
+      }
+      jobs.shift();
+      if (job.kind !== 'fix') for (const p of job.paths) pending.delete(p);
+      await refresh();
+    }
+    running = false;
+  }
+
+  /** Vuelve a leer la web (después de cada acción, o al volver a esta pestaña). */
+  let refreshing: Promise<void> | null = null;
+  function refresh(): Promise<void> {
+    refreshing ??= load().finally(() => (refreshing = null));
+    return refreshing;
+  }
+  async function load() {
+    try {
+      const head = (await gh.request<{ object: { sha: string } }>(`/git/ref/heads/${gh.branch()}`)).object.sha;
+      const commit = await gh.request<{ tree: { sha: string } }>(`/git/commits/${head}`);
+      state = await read(commit.tree.sha);
+      for (const p of selected) if (!state.photos.has(p)) selected.delete(p);
+      loading.hidden = true;
+    } catch (e) {
+      const { text, askKey } = gh.explain(e);
+      loading.hidden = false;
+      loading.textContent = `No se pudieron cargar las fotos: ${text}`;
+      if (askKey) key.showSetup(text);
+    }
+    render();
+  }
+
+  // ---------- Pantalla ----------
+
+  function logLine(text: string): HTMLLIElement {
+    const li = document.createElement('li');
+    li.append(document.createElement('strong'), document.createElement('span'));
+    li.firstElementChild!.textContent = text;
+    log.prepend(li);
+    return li;
+  }
+  function setLog(li: HTMLLIElement, text: string, detail = '', isError = false) {
+    li.classList.toggle('is-error', isError);
+    li.children[0].textContent = text;
+    li.children[1].textContent = detail;
+  }
+
+  const UNUSED = '#sin-usar';
+  const inView = (s: State): Photo[] =>
+    [...s.photos.values()]
+      .filter((p) => (current === UNUSED ? p.uses.length === 0 : parentOf(p.path) === current))
+      .sort((a, b) => byName(a.path, b.path));
+
+  /**
+   * Pone esos hijos en ese orden, sin tocar nada si ya están así. Las fotos y las carpetas se dibujan de nuevo
+   * cuando termina algo en segundo plano: si se sacaran y volvieran a poner, se perdería un toque a mitad de camino.
+   */
+  function sync(parent: Element, children: Element[]) {
+    const same = parent.children.length === children.length && children.every((c, i) => parent.children[i] === c);
+    if (!same) parent.replaceChildren(...children);
+  }
+
+  const chips = new Map<string, HTMLButtonElement>();
+  function chip(value: string, label: string, count: number) {
+    let button = chips.get(value);
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'sort-chip';
+      button.dataset.folder = value;
+      button.append('', ' ', document.createElement('span'));
+      button.lastElementChild!.className = 'mute';
+      chips.set(value, button);
+    }
+    button.firstChild!.textContent = label;
+    button.lastElementChild!.textContent = String(count);
+    button.setAttribute('aria-pressed', String(value === current));
+    return button;
+  }
+
+  function renderFolders(s: State) {
+    const count = (folder: string) => [...s.photos.keys()].filter((p) => parentOf(p) === folder).length;
+    const group = (title: string, buttons: HTMLButtonElement[]) => {
+      let div = groupEls.get(title);
+      if (!div) {
+        div = document.createElement('div');
+        div.className = 'sort-group';
+        div.append(document.createElement('p'));
+        div.firstElementChild!.className = 'caps mute';
+        div.firstElementChild!.textContent = title;
+        groupEls.set(title, div);
+      }
+      sync(div, [div.firstElementChild!, ...buttons]);
+      return div;
+    };
+    const groups = data.roots.map((r) => {
+      const subs = s.folders.filter((f) => f.startsWith(`${r.path}/`) && count(f) > 0);
+      const buttons = subs.map((f) => chip(f, folderName(f), count(f)));
+      if (count(r.path) > 0 || subs.length === 0) buttons.unshift(chip(r.path, subs.length ? 'Sin carpeta' : 'Todas', count(r.path)));
+      return group(r.label, buttons);
+    });
+    const unused = [...s.photos.values()].filter((p) => p.uses.length === 0).length;
+    groups.push(group('Para limpiar', [chip(UNUSED, 'Sin usar en la web', unused)]));
+    sync(foldersNav, groups);
+  }
+  const groupEls = new Map<string, HTMLDivElement>();
+
+  /** Las tarjetas se reusan por ruta, así al volver a dibujar no se recargan las miniaturas. */
+  const cards = new Map<string, HTMLLIElement>();
+
+  function card(photo: Photo): HTMLLIElement {
+    let li = cards.get(photo.path);
+    if (!li || li.dataset.sha !== photo.sha) {
+      li = document.createElement('li');
+      li.dataset.sha = photo.sha;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'sort-card';
+      button.dataset.path = photo.path;
+      const img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.src = data.thumbs[photo.sha] ?? `${root.dataset.raw}/${gh.branch()}/${photo.path.split('/').map(encodeURIComponent).join('/')}`;
+      const name = document.createElement('span');
+      name.className = 'sort-name';
+      const use = document.createElement('span');
+      use.className = 'sort-use';
+      button.append(img, name, use);
+      li.append(button);
+      cards.set(photo.path, li);
+    }
+    const button = li.firstElementChild as HTMLButtonElement;
+    const doing = pending.get(photo.path);
+    button.disabled = Boolean(doing);
+    button.setAttribute('aria-pressed', String(selected.has(photo.path)));
+    button.children[1].textContent = current === UNUSED ? photo.path.replace(/^src\/assets\//, '') : fileName(photo.path);
+    const used = usedIn(photo);
+    button.children[2].textContent = doing ?? `${mb(photo.size)} · ${used.length ? used.join(', ') : 'sin usar'}`;
+    button.title = used.length ? `En la web: ${used.join(', ')}` : 'No está en ningún álbum ni página';
+    return li;
+  }
+
+  function render() {
+    const s = state;
+    if (!s) return;
+    const all = [...s.photos.keys()];
+    if (current !== UNUSED && !all.some((p) => parentOf(p) === current)) {
+      // La carpeta quedó vacía (o es la primera vez): se va a la primera que tenga fotos.
+      current = s.folders.find((f) => all.some((p) => parentOf(p) === f)) ?? UNUSED;
+    }
+    renderFolders(s);
+    const photos = inView(s);
+    view.hidden = false;
+    $('[data-view-title]').textContent = current === UNUSED ? 'Sin usar en la web' : folderName(current);
+    const size = photos.reduce((sum, p) => sum + p.size, 0);
+    $('[data-view-info]').textContent = photos.length
+      ? `${fotos(photos.length)} · ${mb(size)}${current === UNUSED ? '. No están en ningún álbum ni página: se pueden borrar sin cambiar nada de la web.' : ''}`
+      : current === UNUSED
+        ? 'Todas las fotos se usan en algún álbum o página.'
+        : 'No hay fotos.';
+    sync(grid, photos.map(card));
+    for (const path of cards.keys()) if (!s.photos.has(path)) cards.delete(path);
+
+    const chosen = [...selected].map((p) => s.photos.get(p)!).filter(Boolean);
+    bar.hidden = chosen.length === 0;
+    $('[data-bar-text]').textContent = `${fotos(chosen.length)} ${chosen.length === 1 ? 'elegida' : 'elegidas'} · ${mb(chosen.reduce((sum, p) => sum + p.size, 0))}`;
+
+    const broken = s.broken;
+    $('[data-broken]').hidden = broken.length === 0;
+    if (broken.length) renderBroken(s);
+  }
+
+  /** Fotos que nombra el contenido y no existen. Si hay una sola foto con el mismo nombre en otra carpeta, se arregla sola. */
+  function fixesFor(s: State) {
+    const fixes = new Map<string, string>();
+    for (const u of s.broken) {
+      const matches = [...s.photos.keys()].filter((p) => fileName(p) === fileName(u.path));
+      if (matches.length === 1) fixes.set(u.path, matches[0]);
+    }
+    return fixes;
+  }
+
+  function renderBroken(s: State) {
+    const fixes = fixesFor(s);
+    $('[data-broken-list]').replaceChildren(
+      ...s.broken.map((u) => {
+        const li = document.createElement('li');
+        const to = fixes.get(u.path);
+        li.textContent = `${u.text}: ${fileName(u.path)}${to ? ` (ahora está en ${folderName(parentOf(to))})` : ' (no está en ninguna carpeta)'}`;
+        return li;
+      }),
+    );
+    const unfixable = s.broken.filter((u) => !fixes.has(u.path)).length;
+    $('[data-fix]').hidden = fixes.size === 0 || jobs.some((j) => j.job.kind === 'fix');
+    $('[data-broken-note]').textContent = [
+      fixes.size ? 'Arreglar cambia la ruta a la carpeta donde está ahora la foto.' : '',
+      unfixable ? 'Las que no están en ninguna carpeta se borraron: en el editor, sacalas de ese álbum o elegí otra foto.' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  // ---------- Elegir ----------
+
+  grid.addEventListener('click', (e) => {
+    const button = (e.target as Element).closest<HTMLButtonElement>('.sort-card');
+    if (!button || button.disabled || !state) return;
+    const path = button.dataset.path!;
+    const order = inView(state)
+      .map((p) => p.path)
+      .filter((p) => !pending.has(p));
+    if (e.shiftKey && anchor && order.includes(anchor)) {
+      // Con Shift se eligen todas las del medio, como en la compu.
+      const [a, b] = [order.indexOf(anchor), order.indexOf(path)].sort((x, y) => x - y);
+      for (const p of order.slice(a, b + 1)) selected.add(p);
+    } else if (selected.has(path)) {
+      selected.delete(path);
+    } else {
+      selected.add(path);
+    }
+    anchor = path;
+    render();
+  });
+
+  foldersNav.addEventListener('click', (e) => {
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-folder]');
+    if (!button) return;
+    current = button.dataset.folder!;
+    anchor = null;
+    render();
+  });
+
+  $('[data-all]').addEventListener('click', () => {
+    if (!state) return;
+    for (const p of inView(state)) if (!pending.has(p.path)) selected.add(p.path);
+    render();
+  });
+  for (const b of $$('[data-none]')) {
+    b.addEventListener('click', () => {
+      selected.clear();
+      render();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && selected.size && !document.querySelector('dialog[open]')) {
+      selected.clear();
+      render();
+    }
+  });
+
+  // ---------- Mover ----------
+
+  const moveDialog = $<HTMLDialogElement>('[data-move-dialog]');
+  const moveOptions = $('[data-move-options]');
+  const moveNew = $<HTMLInputElement>('[data-move-new]');
+  const moveError = $('[data-move-error]');
+
+  $('[data-move]').addEventListener('click', () => {
+    if (!state || selected.size === 0) return;
+    $('[data-move-title]').textContent = `Mover ${fotos(selected.size)}`;
+    const here = new Set([...selected].map(parentOf));
+    const legend = moveOptions.querySelector('legend')!;
+    const options = state.folders.map((folder) => {
+      const label = document.createElement('label');
+      label.className = 'sort-option';
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'carpeta';
+      radio.value = folder;
+      const r = rootOf(folder)!;
+      label.append(radio, folder === r.path ? r.label : `${r.label} / ${folderName(folder)}`);
+      if (here.size === 1 && here.has(folder)) {
+        radio.disabled = true;
+        label.append(' (están acá)');
+      }
+      return label;
+    });
+    moveOptions.replaceChildren(legend, ...options);
+    moveNew.value = '';
+    moveError.hidden = true;
+    moveDialog.showModal();
+  });
+
+  moveNew.addEventListener('input', () => {
+    for (const radio of $$<HTMLInputElement>('input[name="carpeta"]', moveOptions)) radio.checked = false;
+  });
+  moveOptions.addEventListener('change', () => (moveNew.value = ''));
+
+  $('[data-move-form]').addEventListener('submit', (e) => {
+    if (!state) return;
+    const chosen = $$<HTMLInputElement>('input[name="carpeta"]', moveOptions).find((r) => r.checked)?.value;
+    const name = safeName(moveNew.value);
+    // Una carpeta nueva va con las fotos de los álbumes (o donde están las fotos elegidas, si son de otro lado).
+    const base = rootOf([...selected][0])?.path ?? data.roots[0].path;
+    const dest = chosen ?? (name ? `${base}/${name}` : '');
+    if (!dest) {
+      e.preventDefault();
+      moveError.textContent = moveNew.value.trim() ? 'Usá letras o números para el nombre.' : 'Elegí una carpeta o escribí el nombre de una nueva.';
+      moveError.hidden = false;
+      return;
+    }
+    const paths = [...selected].filter((p) => parentOf(p) !== dest);
+    if (paths.length === 0) return;
+    enqueue({ kind: 'move', paths, dest }, `Moviendo ${fotos(paths.length)} a ${folderName(dest)}…`, 'Moviendo…', `Mover ${fotos(paths.length)} a ${dest.replace(/^src\/assets\//, '')} (desde /ordenar/)`);
+  });
+
+  // ---------- Borrar ----------
+
+  const deleteDialog = $<HTMLDialogElement>('[data-delete-dialog]');
+  const deleteText = $('[data-delete-text]');
+  const deleteOk = $<HTMLButtonElement>('[data-delete-ok]');
+  let toDelete: string[] = [];
+
+  $('[data-delete]').addEventListener('click', () => {
+    if (!state || selected.size === 0) return;
+    const s = state;
+    const { ok, blocked } = canDelete(s, [...selected]);
+    toDelete = [...ok];
+    const lines: string[] = [];
+    if (ok.size) {
+      const albums = new Map<string, number>();
+      for (const p of ok) for (const u of s.photos.get(p)!.uses) albums.set(u.text, (albums.get(u.text) ?? 0) + 1);
+      lines.push(
+        albums.size
+          ? `Se sacan también de: ${[...albums].map(([text, n]) => `${text} (${fotos(n)})`).join(', ')}.`
+          : `Ninguna está en un álbum ni en una página: la web se ve igual.`,
+      );
+    }
+    if (blocked.size) {
+      const reasons = new Map<string, string[]>();
+      for (const [p, why] of blocked) reasons.set(why, [...(reasons.get(why) ?? []), fileName(p)]);
+      lines.push(
+        blocked.size === 1 ? 'Esta no se puede borrar:' : `Estas ${blocked.size} no se pueden borrar:`,
+        ...[...reasons].map(([why, names]) => `· ${names.length > 4 ? `${names.slice(0, 3).join(', ')} y ${names.length - 3} más` : names.join(', ').replace(/, ([^,]+)$/, ' y $1')}: ${why}.`),
+      );
+    }
+    if (ok.size) lines.push(`Si te equivocás, Juani ${ok.size === 1 ? 'la' : 'las'} puede recuperar.`);
+    $('[data-delete-title]').textContent = ok.size ? `Borrar ${fotos(ok.size)}` : 'No se pueden borrar';
+    deleteText.replaceChildren(
+      ...lines.map((l) => {
+        const p = document.createElement('p');
+        p.textContent = l;
+        return p;
+      }),
+    );
+    deleteOk.hidden = ok.size === 0;
+    $('[data-delete-cancel]').textContent = ok.size ? 'Cancelar' : 'Cerrar';
+    deleteOk.textContent = `Borrar ${fotos(ok.size)}`;
+    deleteDialog.showModal();
+  });
+
+  $('[data-delete-form]').addEventListener('submit', () => {
+    if (toDelete.length === 0) return;
+    enqueue({ kind: 'delete', paths: toDelete }, `Borrando ${fotos(toDelete.length)}…`, 'Borrando…', `Borrar ${fotos(toDelete.length)} (desde /ordenar/)`);
+    toDelete = [];
+  });
+
+  for (const b of $$('[data-close]')) b.addEventListener('click', () => b.closest('dialog')!.close());
+
+  // ---------- Arreglar rutas rotas ----------
+
+  $('[data-fix]').addEventListener('click', () => {
+    if (!state) return;
+    const fixes = fixesFor(state);
+    if (fixes.size) enqueue({ kind: 'fix', fixes }, 'Arreglando las fotos que no se encuentran…', '', `Arreglar ${fotos(fixes.size)} ${fixes.size === 1 ? 'movida' : 'movidas'} de carpeta (desde /ordenar/)`);
+  });
+
+  // ---------- Arranque ----------
+
+  const key = gh.keyScreen(main, () => void refresh());
+  $('[data-reload]').addEventListener('click', () => void (running || refresh()));
+  // Al volver a esta pestaña (por ejemplo, desde el editor), se vuelve a leer la web.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !running && !main.hidden && gh.token) void refresh();
+  });
+  // Si cierra la pestaña con algo sin guardar, el navegador pregunta antes.
+  window.addEventListener('beforeunload', (e) => {
+    if (jobs.length) e.preventDefault();
+  });
+</script>

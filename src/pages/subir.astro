@@ -5,18 +5,9 @@
 // grandes (ver src/lib/video-parts.ts). Después se eligen en el editor como cualquier MP4.
 // No está en el menú ni en Google; el link está en el editor y en la guía.
 import Base from '../layouts/Base.astro';
+import GitHubKey from '../components/GitHubKey.astro';
 import { MAX_VIDEO_MB, REPO } from '../config';
 import { titleFit } from '../lib/optical';
-
-const [owner, repoName] = REPO.split('/');
-// Link para crear la clave con casi todo completo (nombre, cuenta, sin vencimiento y permiso para guardar archivos).
-const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({
-  name: 'Subir videos a la web',
-  description: 'Para acamachorisso.github.io/subir',
-  target_name: owner,
-  expires_in: 'none',
-  contents: 'write',
-})}`;
 ---
 
 <Base title="Subir videos" noindex>
@@ -28,32 +19,7 @@ const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new U
       elegís en el editor como cualquier otro.
     </p>
 
-    <p class="mute" data-checking hidden>Revisando tu clave de GitHub…</p>
-
-    <section class="key" aria-labelledby="clave-titulo" data-setup hidden>
-      <h2 class="caps" id="clave-titulo">La primera vez: tu clave de GitHub</h2>
-      <p>
-        Para guardar videos en tu web, esta página necesita una clave de tu cuenta de GitHub. Se crea una sola vez y queda
-        guardada en este navegador.
-      </p>
-      <ol>
-        <li>
-          Entrá a <a href={tokenUrl} target="_blank" rel="noopener">crear la clave en GitHub</a> con tu cuenta{' '}
-          <strong>{owner}</strong>. Ya viene casi completa.
-        </li>
-        <li>En <strong>Repository access</strong>, elegí <strong>Only select repositories</strong> y marcá <strong>{repoName}</strong>.</li>
-        <li>Abajo de todo, tocá <strong>Generate token</strong> y copiá la clave: empieza con <code>github_pat_</code>.</li>
-        <li>Pegala acá y tocá Guardar.</li>
-      </ol>
-      <form class="key-form" data-key-form>
-        <div class="field">
-          <label class="caps" for="clave">Clave</label>
-          <input id="clave" type="password" autocomplete="off" spellcheck="false" required data-key-input />
-        </div>
-        <button class="btn solid caps" type="submit">Guardar</button>
-      </form>
-      <p class="form-error" role="alert" data-key-error hidden></p>
-    </section>
+    <GitHubKey />
 
     <div class="upload-main" data-main hidden>
       <label class="drop" data-drop>
@@ -83,25 +49,18 @@ const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new U
 </Base>
 
 <script>
+  import { GitHubError, gitHub, type TreeEntry } from '../lib/github-client';
+
   // Partes de 25 MB: la API de GitHub corta en unos 37 MB por archivo (en base64 pesan un tercio más).
   const PART = 25 * 1024 * 1024;
   const VIDEOS = 'public/videos';
   const PARTS = 'src/video-parts';
-  const KEY = 'subir-videos-clave';
   const MB = 1024 * 1024;
 
   const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
   const root = $('[data-upload]');
-  const REPO = root.dataset.repo!;
+  const gh = gitHub(root);
   const MAX_MB = Number(root.dataset.maxMb);
-  // La API y la rama se leen de la página (las pruebas las cambian por un GitHub simulado y una rama de prueba).
-  const API = root.dataset.api!;
-  const branch = () => root.dataset.branch || 'main';
-  const checking = $('[data-checking]');
-  const setup = $('[data-setup]');
-  const keyForm = $<HTMLFormElement>('[data-key-form]');
-  const keyInput = $<HTMLInputElement>('[data-key-input]');
-  const keyError = $('[data-key-error]');
   const main = $('[data-main]');
   const drop = $<HTMLLabelElement>('[data-drop]');
   const status = $('[data-status]');
@@ -109,72 +68,12 @@ const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new U
   const progress = $<HTMLProgressElement>('[data-progress]');
   const out = $<HTMLUListElement>('[data-out]');
   const space = $('[data-space]');
-  const who = $('[data-who]');
 
-  let token = localStorage.getItem(KEY) ?? '';
   let busy = false;
 
   const mb = (bytes: number) => `${(bytes / MB).toLocaleString('es', { maximumFractionDigits: bytes < 10 * MB ? 1 : 0 })} MB`;
 
   // ---------- GitHub ----------
-
-  class GitHubError extends Error {
-    constructor(
-      readonly status: number,
-      message: string,
-    ) {
-      super(message);
-    }
-  }
-
-  const headers = (): Record<string, string> => ({
-    Authorization: `Bearer ${token}`,
-    Accept: 'application/vnd.github+json',
-    'X-GitHub-Api-Version': '2022-11-28',
-  });
-
-  async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-    let res: Response;
-    try {
-      res = await fetch(path.startsWith('/user') ? `${API}${path}` : `${API}/repos/${REPO}${path}`, {
-        method,
-        cache: 'no-store',
-        headers: body ? { ...headers(), 'Content-Type': 'application/json' } : headers(),
-        body: body ? JSON.stringify(body) : undefined,
-      });
-    } catch {
-      throw new GitHubError(0, '');
-    }
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new GitHubError(res.status, data.message ?? '');
-    return data as T;
-  }
-
-  type Item = { name: string; path: string; size: number; type: string };
-
-  /** Los archivos de una carpeta del repo (vacía si no existe). */
-  async function listFolder(dir: string): Promise<Item[]> {
-    try {
-      const items = await api<Item[]>(`/contents/${dir}?ref=${encodeURIComponent(branch())}`);
-      return items.filter((item) => item.type === 'file');
-    } catch (e) {
-      if (e instanceof GitHubError && e.status === 404) return [];
-      throw e;
-    }
-  }
-
-  /** Reintenta lo que falla por la conexión o por GitHub (no lo que falla por la clave o el archivo). */
-  async function retry<T>(fn: () => Promise<T>): Promise<T> {
-    for (let attempt = 1; ; attempt++) {
-      try {
-        return await fn();
-      } catch (e) {
-        const temporary = e instanceof GitHubError && (e.status === 0 || e.status >= 500);
-        if (!temporary || attempt === 3) throw e;
-        await new Promise((resolve) => setTimeout(resolve, 3000 * attempt));
-      }
-    }
-  }
 
   const toBase64 = (blob: Blob) =>
     new Promise<string>((resolve, reject) => {
@@ -192,8 +91,8 @@ const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new U
     const body = new Blob(['{"encoding":"base64","content":"', await toBase64(part), '"}'], { type: 'application/json' });
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open('POST', `${API}/repos/${REPO}/git/blobs`);
-      for (const [name, value] of Object.entries(headers())) xhr.setRequestHeader(name, value);
+      xhr.open('POST', `${gh.api}/repos/${gh.repo}/git/blobs`);
+      for (const [name, value] of Object.entries(gh.headers())) xhr.setRequestHeader(name, value);
       xhr.setRequestHeader('Content-Type', 'application/json');
       xhr.upload.onprogress = (e) => onProgress((e.loaded / body.size) * part.size);
       xhr.onload = () => {
@@ -209,18 +108,13 @@ const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new U
     });
   }
 
-  type TreeEntry = { path: string; mode: '100644'; type: 'blob'; sha: string | null };
-
   /**
    * Guarda el video en la web con un commit: la primera parte en public/videos/ y las demás en src/video-parts/.
    * De paso borra las partes que quedaron sueltas (de videos que se borraron en el editor).
-   * Si Agustín guardó algo en el editor justo en ese momento, vuelve a armar el commit encima.
    */
   async function save(name: string, shas: string[]) {
-    for (let attempt = 0; attempt < 5; attempt++) {
-      const head = (await api<{ object: { sha: string } }>(`/git/ref/heads/${branch()}`)).object.sha;
-      const base = await api<{ tree: { sha: string } }>(`/git/commits/${head}`);
-      const [videos, parts] = await Promise.all([listFolder(VIDEOS), listFolder(PARTS)]);
+    await gh.commit(`Subir el video ${name} (desde /subir/)`, async () => {
+      const [videos, parts] = await Promise.all([gh.listFolder(VIDEOS), gh.listFolder(PARTS)]);
       const tree: TreeEntry[] = shas.map((sha, i) => ({
         path: i === 0 ? `${VIDEOS}/${name}` : `${PARTS}/${name}.${i + 1}`,
         mode: '100644',
@@ -233,35 +127,8 @@ const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new U
         const loose = !names.has(part.name.replace(/\.\d+$/, ''));
         if (loose && !writing.has(part.path)) tree.push({ path: part.path, mode: '100644', type: 'blob', sha: null });
       }
-      const newTree = await api<{ sha: string }>('/git/trees', 'POST', { base_tree: base.tree.sha, tree });
-      const commit = await api<{ sha: string }>('/git/commits', 'POST', {
-        message: `Subir el video ${name} (desde /subir/)`,
-        tree: newTree.sha,
-        parents: [head],
-      });
-      try {
-        await api(`/git/refs/heads/${branch()}`, 'PATCH', { sha: commit.sha });
-        return;
-      } catch (e) {
-        if (!(e instanceof GitHubError && e.status === 422)) throw e;
-      }
-    }
-    throw new Error('Se estaban guardando otros cambios en la web al mismo tiempo. Probá de nuevo.');
-  }
-
-  /** Qué decirle a Agustín cuando algo falla, y si hay que volver a pedir la clave. */
-  function explain(e: unknown): { text: string; askKey?: boolean } {
-    if (!(e instanceof GitHubError)) return { text: e instanceof Error ? e.message : String(e) };
-    if (e.status === 0) return { text: 'Se cortó la conexión. Revisá internet y probá de nuevo.' };
-    if (e.status === 401) return { text: 'La clave no funciona: venció o está mal copiada. Creá una nueva.', askKey: true };
-    if (e.status === 403 && /rate limit/i.test(e.message)) return { text: 'GitHub pide esperar un rato. Probá de nuevo en unos minutos.' };
-    if (e.status === 403 || e.status === 404) {
-      return {
-        text: `La clave no tiene permiso para guardar archivos en la web. Creala de nuevo con el link, eligiendo el proyecto ${REPO.split('/')[1]}.`,
-        askKey: true,
-      };
-    }
-    return { text: `GitHub respondió con un error (${e.status}${e.message ? `: ${e.message}` : ''}). Probá de nuevo; si sigue, avisale a Juani.` };
+      return tree;
+    });
   }
 
   // ---------- El archivo ----------
@@ -327,26 +194,12 @@ const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new U
 
   async function showSpace() {
     try {
-      const [videos, parts] = await Promise.all([listFolder(VIDEOS), listFolder(PARTS)]);
+      const [videos, parts] = await Promise.all([gh.listFolder(VIDEOS), gh.listFolder(PARTS)]);
       const total = [...videos, ...parts].reduce((sum, item) => sum + item.size, 0);
       space.textContent = `Videos guardados en tu web: ${mb(total)}. La web entera, con fotos y todo, puede pesar hasta 1 GB.`;
     } catch {
       space.textContent = '';
     }
-  }
-
-  function showSetup(message?: string) {
-    main.hidden = true;
-    setup.hidden = false;
-    keyError.hidden = !message;
-    keyError.textContent = message ?? '';
-  }
-
-  function showMain(login?: string) {
-    setup.hidden = true;
-    main.hidden = false;
-    who.textContent = login ? `Clave de ${login} guardada en este navegador.` : 'Clave guardada en este navegador.';
-    void showSpace();
   }
 
   /** Sube un video y avisa cómo le fue. Devuelve si se subió. */
@@ -366,7 +219,7 @@ const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new U
     progress.value = 0;
     for (let i = 0; i < count; i++) {
       const part = file.slice(i * PART, Math.min(file.size, (i + 1) * PART));
-      const sha = await retry(() =>
+      const sha = await gh.retry(() =>
         uploadPart(part, (sent) => {
           progress.value = done + sent;
           progressText.textContent = `Subiendo ${name}: ${mb(done + sent)} de ${mb(file.size)}`;
@@ -376,7 +229,7 @@ const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new U
       done += part.size;
     }
     progressText.textContent = `Guardando ${name} en tu web…`;
-    await retry(() => save(name, shas));
+    await gh.retry(() => save(name, shas));
     taken.add(name);
     result(name, `${mb(file.size)} · listo, ya lo podés elegir en el editor.`);
     return true;
@@ -391,15 +244,15 @@ const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new U
     let uploaded = 0;
     try {
       progressText.textContent = 'Preparando…';
-      const taken = new Set((await listFolder(VIDEOS)).map((video) => video.name));
+      const taken = new Set((await gh.listFolder(VIDEOS)).map((video) => video.name));
       for (const file of files) if (await upload(file, taken)) uploaded++;
       progressText.textContent = uploaded
         ? `Listo: ${uploaded === 1 ? 'el video ya está' : `${uploaded} videos ya están`} en tu web. En 1 o 2 minutos se publican.`
         : 'No se subió ningún video.';
     } catch (e) {
-      const { text, askKey } = explain(e);
+      const { text, askKey } = gh.explain(e);
       progressText.textContent = `No se pudo subir: ${text}`;
-      if (askKey) showSetup(text);
+      if (askKey) key.showSetup(text);
     } finally {
       progress.value = progress.max;
       drop.classList.remove('is-busy');
@@ -408,55 +261,13 @@ const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new U
     }
   }
 
-  // ---------- La clave ----------
-
-  async function checkKey(): Promise<string> {
-    const user = await api<{ login: string }>('/user');
-    return user.login;
-  }
-
-  keyForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const value = keyInput.value.trim();
-    if (!/^(github_pat_|ghp_|gho_)\w+$/.test(value)) {
-      showSetup('Eso no parece una clave de GitHub: empieza con github_pat_. Copiala de nuevo.');
-      return;
-    }
-    token = value;
-    try {
-      const login = await checkKey();
-      localStorage.setItem(KEY, token);
-      keyInput.value = '';
-      showMain(login);
-    } catch (err) {
-      token = localStorage.getItem(KEY) ?? '';
-      showSetup(explain(err).text);
-    }
-  });
-
-  $('[data-forget]').addEventListener('click', () => {
-    localStorage.removeItem(KEY);
-    token = '';
-    out.replaceChildren();
-    status.hidden = true;
-    showSetup();
-  });
-
   // ---------- Arranque ----------
 
-  if (!token) {
-    showSetup();
-  } else {
-    checking.hidden = false;
-    checkKey()
-      .then(showMain)
-      .catch((e) => {
-        const { text, askKey } = explain(e);
-        if (askKey) showSetup(text);
-        else showMain(); // Sin conexión: se muestra igual y avisa al subir.
-      })
-      .finally(() => (checking.hidden = true));
-  }
+  const key = gh.keyScreen(main, () => void showSpace());
+  $('[data-forget]').addEventListener('click', () => {
+    out.replaceChildren();
+    status.hidden = true;
+  });
 
   const input = $<HTMLInputElement>('[data-files]');
   input.addEventListener('change', () => {
