@@ -17,7 +17,7 @@ El plan completo (decisiones, modelo de contenido, etapas, pruebas y riesgos) es
 - Fotos en `src/assets/`, optimizadas por Astro (sharp). Videos MP4 en `public/videos/`.
 - Editor: Pages CMS (`.pages.yml`), con etiquetas en español.
 - Deploy: GitHub Actions a GitHub Pages. `site` y `base` se configuran en `astro.config.mjs` (y `BASE` en `scripts/check-links.mjs`).
-- CSS propio en `src/styles/global.css`, sin Tailwind ni React. JS solo en: menú que se esconde al bajar y menú del celular con las tres líneas (`src/components/Nav.astro`), visor de fotos y videos (`src/components/Viewer.astro`, con `<dialog>`), flechas del carrusel, formulario, arranque del video del inicio (arranca también con "reducir movimiento", a pedido de Agustín) y la herramienta para achicar fotos (`src/pages/achicar.astro`, en `/achicar/`, sin menú ni Google: el link está en el editor y en la guía). Sin JS, todo se ve y los links llevan a la foto, al MP4 o a YouTube.
+- CSS propio en `src/styles/global.css`, sin Tailwind ni React. JS solo en: menú que se esconde al bajar y menú del celular con las tres líneas (`src/components/Nav.astro`), visor de fotos y videos (`src/components/Viewer.astro`, con `<dialog>`), flechas del carrusel, formulario, arranque del video del inicio (arranca también con "reducir movimiento", a pedido de Agustín) las herramientas para achicar fotos (`src/pages/achicar.astro`, en `/achicar/`) y para subir videos de más de 20 MB (`src/pages/subir.astro`, en `/subir/`), las dos sin menú ni Google: el link está en el editor y en la guía. Sin JS, todo se ve y los links llevan a la foto, al MP4 o a YouTube.
 
 ## Reglas que no se discuten
 
@@ -27,8 +27,9 @@ El plan completo (decisiones, modelo de contenido, etapas, pruebas y riesgos) es
 - Categorías de Fotos y secciones de Videos son contenido, no código: el menú, el inicio y los contadores se arman solos. Una categoría o sección sin contenido no aparece.
 - Cada categoría lista sus álbumes y cada sección sus videos, en orden (en el editor se arrastran). Un álbum o video va en una sola lista; si no está en ninguna, no se ve.
 - Categorías y álbumes comparten `/fotos/<nombre>/`: si coinciden, el build frena con un error que dice cuál cambiar.
-- Cada video lleva un link de YouTube **o** un MP4. Los MP4 y los "Próximamente" necesitan portada. El video del inicio, hasta 20 MB; los demás, hasta 95 MB (GitHub bloquea más de 100 MB).
-- El editor (Pages CMS 3.0 desde el 1/12, en `app.pagescms.org/github/...`) sube hasta 20 MB por archivo y avisa en español si se pasa. Muchas fotos o de más de 20 MB: se achican en `/achicar/` (3000 px, calidad 90, en el navegador) para no llenar el repo. MP4 de más de 20 MB: YouTube o los sube Juani (hasta 95 MB).
+- Cada video lleva un link de YouTube **o** un MP4. Los MP4 y los "Próximamente" necesitan portada. El video del inicio, hasta 20 MB; los demás, hasta 200 MB. Toda la web, hasta 1 GB (GitHub Pages): el build frena antes.
+- El editor (Pages CMS 3.0 desde el 1/12, en `app.pagescms.org/github/...`) sube hasta 20 MB por archivo y avisa en español si se pasa. Muchas fotos o de más de 20 MB: se achican en `/achicar/` (3000 px, calidad 90, en el navegador) para no llenar el repo. MP4 de más de 20 MB: `/subir/`, con la API de GitHub y una clave de Agustín guardada en su navegador. La API corta en unos 37 MB por archivo, así que guarda partes de 25 MB (`src/video-parts/`) que el build une (`src/lib/video-parts*.ts`).
+- Cada `<Image>` con `widths` lleva `width={upTo(...)}`: sin eso Astro publica una copia del tamaño original (10 MB con fotos de cámara).
 - Los errores de contenido dicen qué archivo y qué campo arreglar, en palabras que entienda Agustín.
 - La clave de Web3Forms va en `src/config.ts` a propósito: igual es pública en el HTML.
 - Accesibilidad y rendimiento: HTML semántico, teclado, contraste de 4.5 a 1, Lighthouse 90 o más.

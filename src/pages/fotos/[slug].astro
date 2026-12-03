@@ -8,7 +8,7 @@ import Icon from '../../components/Icon.astro';
 import Viewer from '../../components/Viewer.astro';
 import { albumsLabel, getAlbumWarnings, getPhotoGroups, getUnusedPhotos, photosLabel, type Album, type CategoryGroup } from '../../lib/content';
 import { withBase } from '../../lib/format';
-import { img } from '../../lib/media';
+import { img, upTo } from '../../lib/media';
 import { leftBearing, titleFit } from '../../lib/optical';
 
 type Props =
@@ -62,7 +62,7 @@ const photos =
     ? await Promise.all(
         props.album.data.photos.map(async (path, i, all) => {
           const meta = img(path);
-          const full = await getImage({ src: meta, widths: [1280, 1920, 2560], format: 'webp', quality: 82 });
+          const full = await getImage({ src: meta, width: upTo(meta, 2560), widths: [1280, 1920, 2560], format: 'webp', quality: 82 });
           const largest = await getImage({ src: meta, width: Math.min(meta.width, 1920), format: 'webp', quality: 82 });
           return {
             meta,
@@ -111,6 +111,7 @@ const photos =
                 <Image
                   src={img(album.data.cover)}
                   alt=""
+                  width={upTo(img(album.data.cover), 1200)}
                   widths={[480, 800, 1200]}
                   sizes="(max-width: 760px) 100vw, 50vw"
                   loading={i < 2 ? 'eager' : 'lazy'}
@@ -172,6 +173,7 @@ const photos =
                 <Image
                   src={p.meta}
                   alt={p.alt}
+                  width={upTo(p.meta, 1000)}
                   widths={[400, 700, 1000]}
                   sizes="(max-width: 1000px) 50vw, 33vw"
                   loading={i < 3 ? 'eager' : 'lazy'}

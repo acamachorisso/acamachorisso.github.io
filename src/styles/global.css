@@ -1482,6 +1482,78 @@ a.short:focus-visible img {
   font-size: 15px;
 }
 
+/* ---------- Subir videos (herramienta para Agustín, /subir/) ---------- */
+
+.upload-main {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.key {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px;
+  border: 1px solid var(--line);
+}
+.key h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.key ol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 1.3em;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.key a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.key code {
+  font-size: 0.9em;
+}
+.key-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 24px;
+}
+.key-form .field {
+  flex: 1 1 280px;
+}
+.upload-out li {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.upload-out li span {
+  color: var(--mute);
+}
+.upload-out li.is-error span {
+  color: #ffb4a8;
+}
+.text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.text-button:hover {
+  color: var(--fg);
+}
+
 /* ---------- Pie ---------- */
 
 .foot {

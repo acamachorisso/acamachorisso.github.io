@@ -1,0 +1,480 @@
+---
+// Herramienta para Agustín: sube MP4 de más de 20 MB (lo máximo que sube el editor) directo a la web.
+// Usa la API de GitHub desde el navegador, con una clave que Agustín crea una vez y queda guardada en su navegador
+// (nunca en el repo). Los videos de más de 25 MB se guardan en partes, porque la API no acepta archivos tan
+// grandes (ver src/lib/video-parts.ts). Después se eligen en el editor como cualquier MP4.
+// No está en el menú ni en Google; el link está en el editor y en la guía.
+import Base from '../layouts/Base.astro';
+import { MAX_VIDEO_MB, REPO } from '../config';
+import { titleFit } from '../lib/optical';
+
+const [owner, repoName] = REPO.split('/');
+// Link para crear la clave con casi todo completo (nombre, cuenta, sin vencimiento y permiso para guardar archivos).
+const tokenUrl = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({
+  name: 'Subir videos a la web',
+  description: 'Para acamachorisso.github.io/subir',
+  target_name: owner,
+  expires_in: 'none',
+  contents: 'write',
+})}`;
+---
+
+<Base title="Subir videos" noindex>
+  <div class="simple wrap shrink upload" data-upload data-api="https://api.github.com" data-repo={REPO} data-branch="main" data-max-mb={MAX_VIDEO_MB}>
+    <span class="caps mute">Herramienta</span>
+    <h1 class="title wide fit" style={`--fit: ${titleFit('Subir videos')}`}>Subir videos</h1>
+    <p>
+      Para los MP4 de más de 20 MB, que el editor no sube. Arrastrá el video acá: queda guardado en tu web y después lo
+      elegís en el editor como cualquier otro.
+    </p>
+
+    <p class="mute" data-checking hidden>Revisando tu clave de GitHub…</p>
+
+    <section class="key" aria-labelledby="clave-titulo" data-setup hidden>
+      <h2 class="caps" id="clave-titulo">La primera vez: tu clave de GitHub</h2>
+      <p>
+        Para guardar videos en tu web, esta página necesita una clave de tu cuenta de GitHub. Se crea una sola vez y queda
+        guardada en este navegador.
+      </p>
+      <ol>
+        <li>
+          Entrá a <a href={tokenUrl} target="_blank" rel="noopener">crear la clave en GitHub</a> con tu cuenta{' '}
+          <strong>{owner}</strong>. Ya viene casi completa.
+        </li>
+        <li>En <strong>Repository access</strong>, elegí <strong>Only select repositories</strong> y marcá <strong>{repoName}</strong>.</li>
+        <li>Abajo de todo, tocá <strong>Generate token</strong> y copiá la clave: empieza con <code>github_pat_</code>.</li>
+        <li>Pegala acá y tocá Guardar.</li>
+      </ol>
+      <form class="key-form" data-key-form>
+        <div class="field">
+          <label class="caps" for="clave">Clave</label>
+          <input id="clave" type="password" autocomplete="off" spellcheck="false" required data-key-input />
+        </div>
+        <button class="btn solid caps" type="submit">Guardar</button>
+      </form>
+      <p class="form-error" role="alert" data-key-error hidden></p>
+    </section>
+
+    <div class="upload-main" data-main hidden>
+      <label class="drop" data-drop>
+        <input class="drop-input" type="file" accept=".mp4,video/mp4" multiple data-files />
+        <span class="drop-big">Arrastrá el video acá</span>
+        <span class="caps mute">o tocá para elegirlo · MP4 de hasta {MAX_VIDEO_MB} MB</span>
+      </label>
+
+      <div class="shrink-status" aria-live="polite" data-status hidden>
+        <p data-progress-text></p>
+        <progress max="1" value="0" data-progress></progress>
+      </div>
+      <ul class="shrink-out upload-out" data-out></ul>
+
+      <p class="shrink-note mute">
+        Después, en el editor: <strong>Videos</strong> → el video → <strong>Archivo MP4</strong> →{' '}
+        <strong>Seleccionar</strong>, y elegilo de la lista. Si todavía no aparece, esperá un minuto y recargá.
+      </p>
+      <p class="shrink-note mute" data-space></p>
+      <p class="shrink-note mute">
+        <span data-who></span>
+        <button class="text-button" type="button" data-forget>Olvidar la clave en este navegador</button>
+      </p>
+    </div>
+    <noscript><p>Esta herramienta necesita JavaScript.</p></noscript>
+  </div>
+</Base>
+
+<script>
+  // Partes de 25 MB: la API de GitHub corta en unos 37 MB por archivo (en base64 pesan un tercio más).
+  const PART = 25 * 1024 * 1024;
+  const VIDEOS = 'public/videos';
+  const PARTS = 'src/video-parts';
+  const KEY = 'subir-videos-clave';
+  const MB = 1024 * 1024;
+
+  const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const root = $('[data-upload]');
+  const REPO = root.dataset.repo!;
+  const MAX_MB = Number(root.dataset.maxMb);
+  // La API y la rama se leen de la página (las pruebas las cambian por un GitHub simulado y una rama de prueba).
+  const API = root.dataset.api!;
+  const branch = () => root.dataset.branch || 'main';
+  const checking = $('[data-checking]');
+  const setup = $('[data-setup]');
+  const keyForm = $<HTMLFormElement>('[data-key-form]');
+  const keyInput = $<HTMLInputElement>('[data-key-input]');
+  const keyError = $('[data-key-error]');
+  const main = $('[data-main]');
+  const drop = $<HTMLLabelElement>('[data-drop]');
+  const status = $('[data-status]');
+  const progressText = $('[data-progress-text]');
+  const progress = $<HTMLProgressElement>('[data-progress]');
+  const out = $<HTMLUListElement>('[data-out]');
+  const space = $('[data-space]');
+  const who = $('[data-who]');
+
+  let token = localStorage.getItem(KEY) ?? '';
+  let busy = false;
+
+  const mb = (bytes: number) => `${(bytes / MB).toLocaleString('es', { maximumFractionDigits: bytes < 10 * MB ? 1 : 0 })} MB`;
+
+  // ---------- GitHub ----------
+
+  class GitHubError extends Error {
+    constructor(
+      readonly status: number,
+      message: string,
+    ) {
+      super(message);
+    }
+  }
+
+  const headers = (): Record<string, string> => ({
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  });
+
+  async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+    let res: Response;
+    try {
+      res = await fetch(path.startsWith('/user') ? `${API}${path}` : `${API}/repos/${REPO}${path}`, {
+        method,
+        cache: 'no-store',
+        headers: body ? { ...headers(), 'Content-Type': 'application/json' } : headers(),
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw new GitHubError(0, '');
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new GitHubError(res.status, data.message ?? '');
+    return data as T;
+  }
+
+  type Item = { name: string; path: string; size: number; type: string };
+
+  /** Los archivos de una carpeta del repo (vacía si no existe). */
+  async function listFolder(dir: string): Promise<Item[]> {
+    try {
+      const items = await api<Item[]>(`/contents/${dir}?ref=${encodeURIComponent(branch())}`);
+      return items.filter((item) => item.type === 'file');
+    } catch (e) {
+      if (e instanceof GitHubError && e.status === 404) return [];
+      throw e;
+    }
+  }
+
+  /** Reintenta lo que falla por la conexión o por GitHub (no lo que falla por la clave o el archivo). */
+  async function retry<T>(fn: () => Promise<T>): Promise<T> {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await fn();
+      } catch (e) {
+        const temporary = e instanceof GitHubError && (e.status === 0 || e.status >= 500);
+        if (!temporary || attempt === 3) throw e;
+        await new Promise((resolve) => setTimeout(resolve, 3000 * attempt));
+      }
+    }
+  }
+
+  const toBase64 = (blob: Blob) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const s = String(reader.result);
+        resolve(s.slice(s.indexOf(',') + 1));
+      };
+      reader.onerror = () => reject(new Error('No se pudo leer el video de tu compu.'));
+      reader.readAsDataURL(blob);
+    });
+
+  /** Sube una parte y devuelve su identificador en GitHub. Avisa cuántos bytes del video van subidos. */
+  async function uploadPart(part: Blob, onProgress: (sent: number) => void): Promise<string> {
+    const body = new Blob(['{"encoding":"base64","content":"', await toBase64(part), '"}'], { type: 'application/json' });
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${API}/repos/${REPO}/git/blobs`);
+      for (const [name, value] of Object.entries(headers())) xhr.setRequestHeader(name, value);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.upload.onprogress = (e) => onProgress((e.loaded / body.size) * part.size);
+      xhr.onload = () => {
+        let data: { sha?: string; message?: string } = {};
+        try {
+          data = JSON.parse(xhr.responseText);
+        } catch {}
+        if (xhr.status === 201 && data.sha) resolve(data.sha);
+        else reject(new GitHubError(xhr.status, data.message ?? ''));
+      };
+      xhr.onerror = () => reject(new GitHubError(0, ''));
+      xhr.send(body);
+    });
+  }
+
+  type TreeEntry = { path: string; mode: '100644'; type: 'blob'; sha: string | null };
+
+  /**
+   * Guarda el video en la web con un commit: la primera parte en public/videos/ y las demás en src/video-parts/.
+   * De paso borra las partes que quedaron sueltas (de videos que se borraron en el editor).
+   * Si Agustín guardó algo en el editor justo en ese momento, vuelve a armar el commit encima.
+   */
+  async function save(name: string, shas: string[]) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const head = (await api<{ object: { sha: string } }>(`/git/ref/heads/${branch()}`)).object.sha;
+      const base = await api<{ tree: { sha: string } }>(`/git/commits/${head}`);
+      const [videos, parts] = await Promise.all([listFolder(VIDEOS), listFolder(PARTS)]);
+      const tree: TreeEntry[] = shas.map((sha, i) => ({
+        path: i === 0 ? `${VIDEOS}/${name}` : `${PARTS}/${name}.${i + 1}`,
+        mode: '100644',
+        type: 'blob',
+        sha,
+      }));
+      const writing = new Set(tree.map((entry) => entry.path));
+      const names = new Set(videos.map((video) => video.name));
+      for (const part of parts) {
+        const loose = !names.has(part.name.replace(/\.\d+$/, ''));
+        if (loose && !writing.has(part.path)) tree.push({ path: part.path, mode: '100644', type: 'blob', sha: null });
+      }
+      const newTree = await api<{ sha: string }>('/git/trees', 'POST', { base_tree: base.tree.sha, tree });
+      const commit = await api<{ sha: string }>('/git/commits', 'POST', {
+        message: `Subir el video ${name} (desde /subir/)`,
+        tree: newTree.sha,
+        parents: [head],
+      });
+      try {
+        await api(`/git/refs/heads/${branch()}`, 'PATCH', { sha: commit.sha });
+        return;
+      } catch (e) {
+        if (!(e instanceof GitHubError && e.status === 422)) throw e;
+      }
+    }
+    throw new Error('Se estaban guardando otros cambios en la web al mismo tiempo. Probá de nuevo.');
+  }
+
+  /** Qué decirle a Agustín cuando algo falla, y si hay que volver a pedir la clave. */
+  function explain(e: unknown): { text: string; askKey?: boolean } {
+    if (!(e instanceof GitHubError)) return { text: e instanceof Error ? e.message : String(e) };
+    if (e.status === 0) return { text: 'Se cortó la conexión. Revisá internet y probá de nuevo.' };
+    if (e.status === 401) return { text: 'La clave no funciona: venció o está mal copiada. Creá una nueva.', askKey: true };
+    if (e.status === 403 && /rate limit/i.test(e.message)) return { text: 'GitHub pide esperar un rato. Probá de nuevo en unos minutos.' };
+    if (e.status === 403 || e.status === 404) {
+      return {
+        text: `La clave no tiene permiso para guardar archivos en la web. Creala de nuevo con el link, eligiendo el proyecto ${REPO.split('/')[1]}.`,
+        askKey: true,
+      };
+    }
+    return { text: `GitHub respondió con un error (${e.status}${e.message ? `: ${e.message}` : ''}). Probá de nuevo; si sigue, avisale a Juani.` };
+  }
+
+  // ---------- El archivo ----------
+
+  const fourCC = (view: DataView, at: number) =>
+    String.fromCharCode(view.getUint8(at), view.getUint8(at + 1), view.getUint8(at + 2), view.getUint8(at + 3));
+  const readView = async (file: Blob, start: number, length: number) => new DataView(await file.slice(start, start + length).arrayBuffer());
+
+  /** Revisa que sea un MP4 que se vea en todos los navegadores. Devuelve el problema, o nada si está bien. */
+  async function problemWith(file: File): Promise<string | undefined> {
+    if (/\.mov$/i.test(file.name)) return 'es un .MOV del celular, que no se ve en todos los navegadores: exportalo como MP4 (H.264).';
+    if (!/\.mp4$/i.test(file.name)) return 'solo se suben videos MP4.';
+    if (file.size === 0) return 'el archivo está vacío.';
+    if (file.size > MAX_MB * MB) return `pesa ${mb(file.size)} y el máximo es ${MAX_MB} MB: exportalo más liviano o subilo a YouTube.`;
+    const head = await readView(file, 0, 12);
+    if (head.byteLength < 12 || fourCC(head, 4) !== 'ftyp') return 'no es un MP4 de verdad: exportalo de nuevo como MP4 (H.264).';
+    if (fourCC(head, 8) === 'qt  ') return 'es un .MOV con otro nombre: exportalo como MP4 (H.264).';
+    // Busca los datos del video (la caja "moov") para ver en qué formato está.
+    for (let pos = 0; pos + 8 <= file.size; ) {
+      const box = await readView(file, pos, 16);
+      let size = box.getUint32(0);
+      let header = 8;
+      if (size === 1 && box.byteLength >= 16) {
+        size = Number(box.getBigUint64(8));
+        header = 16;
+      } else if (size === 0) {
+        size = file.size - pos;
+      }
+      if (size < header) return undefined; // No se entiende: lo revisa la publicación.
+      if (fourCC(box, 4) === 'moov') {
+        if (size > 64 * MB) return undefined;
+        const moov = new TextDecoder('latin1').decode(await file.slice(pos, pos + size).arrayBuffer());
+        if (/hvc1|hev1/.test(moov)) return 'está en H.265 (HEVC), que no se ve en todos los navegadores: exportalo en H.264.';
+        return undefined;
+      }
+      pos += size;
+    }
+    return undefined;
+  }
+
+  /** "Mi Video (final).MP4" → "mi-video-final", como hace el editor con los nombres. */
+  const safeStem = (fileName: string) =>
+    fileName
+      .replace(/\.[^.]+$/, '')
+      .normalize('NFKD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'video';
+
+  // ---------- Pantalla ----------
+
+  function result(name: string, text: string, isError = false) {
+    const li = document.createElement('li');
+    if (isError) li.className = 'is-error';
+    const strong = document.createElement('strong');
+    strong.textContent = name;
+    const span = document.createElement('span');
+    span.textContent = text;
+    li.append(strong, span);
+    out.append(li);
+  }
+
+  async function showSpace() {
+    try {
+      const [videos, parts] = await Promise.all([listFolder(VIDEOS), listFolder(PARTS)]);
+      const total = [...videos, ...parts].reduce((sum, item) => sum + item.size, 0);
+      space.textContent = `Videos guardados en tu web: ${mb(total)}. La web entera, con fotos y todo, puede pesar hasta 1 GB.`;
+    } catch {
+      space.textContent = '';
+    }
+  }
+
+  function showSetup(message?: string) {
+    main.hidden = true;
+    setup.hidden = false;
+    keyError.hidden = !message;
+    keyError.textContent = message ?? '';
+  }
+
+  function showMain(login?: string) {
+    setup.hidden = true;
+    main.hidden = false;
+    who.textContent = login ? `Clave de ${login} guardada en este navegador.` : 'Clave guardada en este navegador.';
+    void showSpace();
+  }
+
+  /** Sube un video y avisa cómo le fue. Devuelve si se subió. */
+  async function upload(file: File, taken: Set<string>): Promise<boolean> {
+    const problem = await problemWith(file);
+    if (problem) {
+      result(file.name, `No se subió: ${problem}`, true);
+      return false;
+    }
+    const stem = safeStem(file.name);
+    let name = `${stem}.mp4`;
+    for (let n = 2; taken.has(name); n++) name = `${stem}-${n}.mp4`;
+    const count = Math.ceil(file.size / PART);
+    const shas: string[] = [];
+    let done = 0;
+    progress.max = file.size;
+    progress.value = 0;
+    for (let i = 0; i < count; i++) {
+      const part = file.slice(i * PART, Math.min(file.size, (i + 1) * PART));
+      const sha = await retry(() =>
+        uploadPart(part, (sent) => {
+          progress.value = done + sent;
+          progressText.textContent = `Subiendo ${name}: ${mb(done + sent)} de ${mb(file.size)}`;
+        }),
+      );
+      shas.push(sha);
+      done += part.size;
+    }
+    progressText.textContent = `Guardando ${name} en tu web…`;
+    await retry(() => save(name, shas));
+    taken.add(name);
+    result(name, `${mb(file.size)} · listo, ya lo podés elegir en el editor.`);
+    return true;
+  }
+
+  async function run(list: FileList | File[]) {
+    const files = [...list];
+    if (busy || files.length === 0) return;
+    busy = true;
+    drop.classList.add('is-busy');
+    status.hidden = false;
+    let uploaded = 0;
+    try {
+      progressText.textContent = 'Preparando…';
+      const taken = new Set((await listFolder(VIDEOS)).map((video) => video.name));
+      for (const file of files) if (await upload(file, taken)) uploaded++;
+      progressText.textContent = uploaded
+        ? `Listo: ${uploaded === 1 ? 'el video ya está' : `${uploaded} videos ya están`} en tu web. En 1 o 2 minutos se publican.`
+        : 'No se subió ningún video.';
+    } catch (e) {
+      const { text, askKey } = explain(e);
+      progressText.textContent = `No se pudo subir: ${text}`;
+      if (askKey) showSetup(text);
+    } finally {
+      progress.value = progress.max;
+      drop.classList.remove('is-busy');
+      busy = false;
+      void showSpace();
+    }
+  }
+
+  // ---------- La clave ----------
+
+  async function checkKey(): Promise<string> {
+    const user = await api<{ login: string }>('/user');
+    return user.login;
+  }
+
+  keyForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const value = keyInput.value.trim();
+    if (!/^(github_pat_|ghp_|gho_)\w+$/.test(value)) {
+      showSetup('Eso no parece una clave de GitHub: empieza con github_pat_. Copiala de nuevo.');
+      return;
+    }
+    token = value;
+    try {
+      const login = await checkKey();
+      localStorage.setItem(KEY, token);
+      keyInput.value = '';
+      showMain(login);
+    } catch (err) {
+      token = localStorage.getItem(KEY) ?? '';
+      showSetup(explain(err).text);
+    }
+  });
+
+  $('[data-forget]').addEventListener('click', () => {
+    localStorage.removeItem(KEY);
+    token = '';
+    out.replaceChildren();
+    status.hidden = true;
+    showSetup();
+  });
+
+  // ---------- Arranque ----------
+
+  if (!token) {
+    showSetup();
+  } else {
+    checking.hidden = false;
+    checkKey()
+      .then(showMain)
+      .catch((e) => {
+        const { text, askKey } = explain(e);
+        if (askKey) showSetup(text);
+        else showMain(); // Sin conexión: se muestra igual y avisa al subir.
+      })
+      .finally(() => (checking.hidden = true));
+  }
+
+  const input = $<HTMLInputElement>('[data-files]');
+  input.addEventListener('change', () => {
+    if (input.files) void run(input.files);
+    input.value = '';
+  });
+  drop.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    drop.classList.add('is-over');
+  });
+  drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('is-over');
+    if (e.dataTransfer?.files) void run(e.dataTransfer.files);
+  });
+  // Si cierra la pestaña a mitad de una subida, el navegador pregunta antes.
+  window.addEventListener('beforeunload', (e) => {
+    if (busy) e.preventDefault();
+  });
+</script>

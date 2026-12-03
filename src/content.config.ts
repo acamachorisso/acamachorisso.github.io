@@ -1,10 +1,11 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { parse as parseYaml } from 'yaml';
 import { MAX_HERO_VIDEO_MB, MAX_VIDEO_MB } from './config';
+import { videoSize } from './lib/video-parts';
 
 // Los mensajes de error están en español porque los lee Agustín cuando una publicación falla.
 // Astro ya dice el archivo y el campo; el mensaje explica qué arreglar.
@@ -70,7 +71,7 @@ const videoFile = (maxMb: number, tooBig: string) =>
     .refine(
       (v) => {
         const file = join(process.cwd(), 'public', v);
-        return !existsSync(file) || statSync(file).size <= maxMb * 1024 * 1024;
+        return !existsSync(file) || videoSize(file) <= maxMb * 1024 * 1024;
       },
       { error: tooBig, abort: true },
     );
@@ -163,7 +164,7 @@ const videos = defineCollection({
         empty,
         videoFile(
           MAX_VIDEO_MB,
-          `El video pesa más de ${MAX_VIDEO_MB} MB y GitHub no lo acepta. Comprimilo o subilo a YouTube y pegá el link.`,
+          `El video pesa más de ${MAX_VIDEO_MB} MB y tardaría mucho en cargar. Exportalo más liviano (1080p, H.264) o subilo a YouTube y pegá el link.`,
         ).optional(),
       ),
       poster: optionalImage,

@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro';
 import Viewer from '../components/Viewer.astro';
 import { getVideoGroups, getVideoWarnings, type VideoItem } from '../lib/content';
 import { withBase } from '../lib/format';
-import { maybeImg } from '../lib/media';
+import { maybeImg, upTo } from '../lib/media';
 
 const groups = await getVideoGroups();
 const warnings = await getVideoWarnings();
@@ -88,7 +88,7 @@ const sections = await Promise.all(
                 <li class="card soon">
                   <span class="thumb">
                     {c.poster ? (
-                      <Image src={c.poster} alt="" widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, (max-width: 1000px) 50vw, 33vw" />
+                      <Image src={c.poster} alt="" width={upTo(c.poster, 1200)} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, (max-width: 1000px) 50vw, 33vw" />
                     ) : (
                       c.ytThumb && <img src={c.ytThumb} alt="" loading="lazy" decoding="async" />
                     )}
@@ -111,7 +111,7 @@ const sections = await Promise.all(
                     {...c.data}>
                     <span class="thumb">
                       {c.poster ? (
-                        <Image src={c.poster} alt="" widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, (max-width: 1000px) 50vw, 33vw" />
+                        <Image src={c.poster} alt="" width={upTo(c.poster, 1200)} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, (max-width: 1000px) 50vw, 33vw" />
                       ) : (
                         <img src={c.ytThumb} alt="" loading="lazy" decoding="async" />
                       )}
@@ -134,7 +134,7 @@ const sections = await Promise.all(
               <li>
                 {c.soon || !c.href ? (
                   <span class="short soon">
-                    {c.poster && <Image src={c.poster} alt="" widths={[300, 520]} sizes="260px" />}
+                    {c.poster && <Image src={c.poster} alt="" width={upTo(c.poster, 520)} widths={[300, 520]} sizes="260px" />}
                     <span class="badge caps">Próximamente</span>
                     <span class="short-info">
                       <span class="short-title wide">{c.title}</span>
@@ -151,7 +151,7 @@ const sections = await Promise.all(
                     aria-label={`Reproducir ${c.title}`}
                     {...c.data}>
                     {c.poster ? (
-                      <Image src={c.poster} alt="" widths={[300, 520]} sizes="260px" />
+                      <Image src={c.poster} alt="" width={upTo(c.poster, 520)} widths={[300, 520]} sizes="260px" />
                     ) : (
                       <img src={c.ytThumb} alt="" loading="lazy" decoding="async" />
                     )}

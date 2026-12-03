@@ -36,6 +36,7 @@ El editor sale en el idioma de tu navegador. Si lo ves en inglés, el nombre del
 - **Subir** (*Upload*): subir desde la compu. **Seleccionar** (*Select*): elegir algo ya subido. **Agregar elemento** (*Add item*): sumar un renglón a una lista. **Requerido**: obligatorio.
 - **Volver a la lista**: tocá el nombre de la sección arriba a la izquierda (por ejemplo, *Álbumes de fotos*).
 - **Ocultar** y **Próximamente** son interruptores: se tocan para prenderlos o apagarlos.
+- **No muevas fotos ni videos a otra carpeta en Medios**: los álbumes y videos que los usan los siguen buscando en el lugar viejo y la publicación se frena.
 - **No uses Cambiar nombre**: cambia la dirección del álbum o video y lo saca de su categoría o sección. Para cambiar el nombre que se ve, editá el campo Nombre o Título.
 
 ## Fotos
@@ -111,10 +112,17 @@ Cada video lleva **un link de YouTube o un MP4, no los dos**.
 
 ### Videos de más de 20 MB
 
-El editor no sube archivos de más de 20 MB. Por ahora:
+El editor no sube archivos de más de 20 MB. Para esos está **https://acamachorisso.github.io/subir/** (guardala en favoritos), que acepta MP4 de hasta **200 MB**:
 
-- **Videos largos** (proyectos, videoclips): subilos a YouTube y usá el link. Se ven mejor que un MP4, porque YouTube ajusta la calidad a la conexión de cada uno.
-- **Si tiene que ser MP4** (por ejemplo, un vertical del carrusel), pasáselo a Juani: la web acepta MP4 de hasta 95 MB.
+1. Abrila y arrastrá el video (o tocá para elegirlo). Esperá la barra hasta que diga **Listo**. No cierres la pestaña mientras sube.
+2. En el editor: **Videos** → **Nueva entrada** (o el video que ya tenías) → **Archivo MP4** → **Seleccionar**, y elegí el video de la lista. Si todavía no aparece, esperá un minuto y recargá.
+3. Portada, **Guardar** y sumalo a su sección, como siempre.
+
+En el editor, la vista previa de un video de más de 25 MB se corta: está guardado en partes y en la web se ve entero.
+
+**La primera vez** la página te pide una clave de tu cuenta de GitHub. Tocá **crear la clave en GitHub** (ya viene casi completa), en **Repository access** elegí **Only select repositories** y marcá **acamachorisso.github.io**, tocá **Generate token**, copiá la clave (empieza con `github_pat_`) y pegala en la página. Queda guardada en ese navegador; en otra compu hay que pegarla de nuevo.
+
+Toda la web (fotos y videos) puede pesar hasta 1 GB, lo máximo que publica GitHub. Si se pasa, la publicación se frena y dice qué videos pesan más: borrá los que ya no uses desde **Medios**. Los **videos largos** (proyectos, videoclips) conviene subirlos a YouTube y usar el link: se ven mejor con cualquier conexión.
 
 ### Créditos (opcional)
 

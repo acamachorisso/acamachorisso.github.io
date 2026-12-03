@@ -1,6 +1,7 @@
-import { closeSync, existsSync, openSync, readSync, statSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ImageMetadata } from 'astro';
+import { openVideo, videoSize } from './video-parts';
 
 // Todas las imágenes de src/assets/. El contenido las nombra por su ruta ("/src/assets/fotos/espana/esp-01.jpg"),
 // que es como las guarda Pages CMS.
@@ -20,6 +21,13 @@ export function maybeImg(path: string | undefined): ImageMetadata | undefined {
   return path ? img(path) : undefined;
 }
 
+/**
+ * El ancho de la versión más grande que se publica de una imagen: `max`, o el de la original si es más chica.
+ * Va en el `width` de cada <Image> con `widths`: sin él, Astro publica además una copia del tamaño original,
+ * que con fotos de cámara (7000 px) pesa unos 10 MB cada una y llena la web.
+ */
+export const upTo = (image: ImageMetadata, max: number) => Math.min(image.width, max);
+
 /** Todas las rutas de imágenes que hay en una carpeta de src/assets/ (por ejemplo "/src/assets/fotos/"). */
 export function imagesIn(folder: string): string[] {
   return Object.keys(images).filter((k) => k.startsWith(folder));
@@ -28,23 +36,20 @@ export function imagesIn(folder: string): string[] {
 /** Un archivo de public/ a partir de su dirección en la web ("/videos/x.mp4"). */
 export const publicFile = (path: string) => join(process.cwd(), 'public', path);
 
-export const fileMb = (path: string) => (existsSync(publicFile(path)) ? statSync(publicFile(path)).size / 1024 / 1024 : 0);
+/** Peso de un video en MB, con todas sus partes si se subió desde /subir/. */
+export const fileMb = (path: string) => (existsSync(publicFile(path)) ? videoSize(publicFile(path)) / 1024 / 1024 : 0);
 
 /**
  * Duración de un MP4 en segundos, leída de su encabezado (la caja "mvhd").
- * Se lee solo lo necesario: el encabezado puede estar al principio o al final del archivo.
+ * Se lee solo lo necesario: el encabezado puede estar al principio o al final del archivo
+ * (y, si el video está en partes, en cualquiera de ellas).
  */
 export function mp4Duration(path: string): number | undefined {
   const file = publicFile(path);
   if (!existsSync(file)) return undefined;
-  const fd = openSync(file, 'r');
+  const video = openVideo(file);
   try {
-    const size = statSync(file).size;
-    const read = (pos: number, len: number) => {
-      const buf = Buffer.alloc(len);
-      readSync(fd, buf, 0, len, pos);
-      return buf;
-    };
+    const { size, read } = video;
     const walk = (start: number, end: number): number | undefined => {
       let pos = start;
       while (pos + 8 <= end) {
@@ -73,6 +78,6 @@ export function mp4Duration(path: string): number | undefined {
     };
     return walk(0, size);
   } finally {
-    closeSync(fd);
+    video.close();
   }
 }

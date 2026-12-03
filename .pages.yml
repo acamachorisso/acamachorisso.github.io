@@ -139,7 +139,7 @@ content:
       - name: file
         label: Archivo MP4
         type: file
-        description: "Para videos que no están en YouTube. Exportalo en MP4 (H.264). Conviene que los videos cortos pesen menos de 15 MB, para que arranquen rápido en el celular. Los .MOV del celular no sirven. El editor sube hasta 20 MB: si pesa más, mirá la guía."
+        description: "Para videos que no están en YouTube. Exportalo en MP4 (H.264). Conviene que los videos cortos pesen menos de 15 MB, para que arranquen rápido en el celular. Los .MOV del celular no sirven. El editor sube hasta 20 MB: si pesa más, subilo en acamachorisso.github.io/subir y después elegilo acá con Seleccionar (hasta 200 MB)."
         options:
           media: videos
       - name: poster
