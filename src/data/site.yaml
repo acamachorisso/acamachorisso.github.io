@@ -12,10 +12,10 @@ bio_short: >-
   piezas audiovisuales con enfoque narrativo y mirada cinematográfica,
   desarrollando proyectos de forma completa desde la preproducción hasta la
   postproducción.
-about_background: /src/assets/site/sobre-mi-fondo.jpg
-videos_cover: /src/assets/site/inicio-videos.jpg
-photos_cover: /src/assets/site/inicio-fotos.jpg
-portrait: /src/assets/site/retrato.jpg
+about_background: /src/assets/site/img-2342-6.jpg
+videos_cover: /src/assets/site/frame-portada-yt-1.jpg
+photos_cover: /src/assets/site/img-2682.jpg
+portrait: /src/assets/site/yo-2.jpg
 bio_lead: >-
   Agustín Camacho es un fotógrafo y filmmaker uruguayo con más de tres años de
   experiencia en la creación de piezas audiovisuales con enfoque cinematográfico
@@ -31,7 +31,7 @@ bio: >-
   Esto es resultado de una formación en cine y fotografía, complementada por una
   constante búsqueda de aprendizaje autodidacta y experiencia práctica dentro
   del ámbito audiovisual.
-contact_image: /src/assets/site/contacto.jpg
+contact_image: /src/assets/site/dscf6572.jpg
 email: acamacho.contacto@gmail.com
 links:
   - label: Instagram
@@ -40,4 +40,4 @@ links:
     url: https://www.youtube.com/@acamachorisso
   - label: TikTok
     url: https://www.tiktok.com/@acamachorisso
-share_image: /src/assets/site/inicio-fotos.jpg
+share_image: /src/assets/site/img-2342-6.jpg
