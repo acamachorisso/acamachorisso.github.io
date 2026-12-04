@@ -1,19 +1,19 @@
 title: Campo
-cover: /src/assets/fotos/img-1903.jpg
+cover: /src/assets/fotos/campo/img-1903.jpg
 photos:
-  - /src/assets/fotos/img-1903.jpg
+  - /src/assets/fotos/campo/img-1903.jpg
   - /src/assets/fotos/campo/img-1902.jpg
-  - /src/assets/fotos/img-1920.jpg
-  - /src/assets/fotos/img-1933.jpg
-  - /src/assets/fotos/img-1938.jpg
-  - /src/assets/fotos/img-1961.jpg
-  - /src/assets/fotos/img-1970.jpg
-  - /src/assets/fotos/img-1977.jpg
-  - /src/assets/fotos/img-1989.jpg
+  - /src/assets/fotos/campo/img-1920.jpg
+  - /src/assets/fotos/campo/img-1933.jpg
+  - /src/assets/fotos/campo/img-1938.jpg
+  - /src/assets/fotos/campo/img-1961.jpg
+  - /src/assets/fotos/campo/img-1970.jpg
+  - /src/assets/fotos/campo/img-1977.jpg
+  - /src/assets/fotos/campo/img-1989.jpg
   - /src/assets/fotos/punta-del-este/img-2004.jpg
-  - /src/assets/fotos/img-2010.jpg
-  - /src/assets/fotos/img-2035.jpg
-  - /src/assets/fotos/img-2039.jpg
-  - /src/assets/fotos/img-2049.jpg
-  - /src/assets/fotos/img-2050.jpg
+  - /src/assets/fotos/campo/img-2010.jpg
+  - /src/assets/fotos/campo/img-2035.jpg
+  - /src/assets/fotos/campo/img-2039.jpg
+  - /src/assets/fotos/campo/img-2049.jpg
+  - /src/assets/fotos/campo/img-2050.jpg
 hidden: false
