@@ -28,6 +28,17 @@ export function maybeImg(path: string | undefined): ImageMetadata | undefined {
  */
 export const upTo = (image: ImageMetadata, max: number) => Math.min(image.width, max);
 
+/**
+ * Los anchos del srcset hasta el último de `widths`, o hasta el de la original si es más chica (que entonces es
+ * el último). Sin esto, una foto de 1920 px con widths [..., 1400, 2000] se publica solo hasta 1400.
+ * Las fotos grandes de la web (Sobre mí, los accesos a Fotos y Videos, el retrato, Contacto) llegan a 3000 px:
+ * en una MacBook o un celular la pantalla tiene el doble o el triple de puntos, y con menos se ven borrosas.
+ */
+export const widthsUpTo = (image: ImageMetadata, widths: number[]) => {
+  const top = upTo(image, widths[widths.length - 1]);
+  return [...widths.filter((w) => w < top), top];
+};
+
 /** Todas las rutas de imágenes que hay en una carpeta de src/assets/ (por ejemplo "/src/assets/fotos/"). */
 export function imagesIn(folder: string): string[] {
   return Object.keys(images).filter((k) => k.startsWith(folder));

@@ -170,7 +170,7 @@ const data = { thumbs, roots, fields, kinds };
   const data: Data = JSON.parse($('#ordenar-datos').textContent!);
   const IMAGE = /\.(jpe?g|png|webp)$/i;
   const CONTENT = /^src\/(content\/.+|data\/[^/]+)\.ya?ml$/;
-  const MB = 1024 * 1024;
+  const MB = 1000 * 1000; // Como los cuenta la Mac.
 
   const main = $('[data-main]');
   const loading = $('[data-loading]');

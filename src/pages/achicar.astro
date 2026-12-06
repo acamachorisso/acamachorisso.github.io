@@ -187,7 +187,8 @@ import { titleFit } from '../lib/optical';
 
   // ---------- Pantalla ----------
 
-  const mb = (bytes: number) => `${(bytes / 1024 / 1024).toLocaleString('es', { maximumFractionDigits: 1 })} MB`;
+  // MB como los cuenta la Mac (1.000.000 bytes), para que coincida con lo que ve Agustín en su compu.
+  const mb = (bytes: number) => `${(bytes / 1e6).toLocaleString('es', { maximumFractionDigits: 1 })} MB`;
 
   function offer(zip: Zip, index: number, total: number) {
     const name = total > 1 ? `fotos-achicadas-${index}.zip` : 'fotos-achicadas.zip';

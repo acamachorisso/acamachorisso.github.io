@@ -55,7 +55,8 @@ import { titleFit } from '../lib/optical';
   const PART = 25 * 1024 * 1024;
   const VIDEOS = 'public/videos';
   const PARTS = 'src/video-parts';
-  const MB = 1024 * 1024;
+  // MB como los cuenta la Mac (1.000.000 bytes): así el peso coincide con el que ve Agustín en su compu.
+  const MB = 1000 * 1000;
 
   const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
   const root = $('[data-upload]');
@@ -231,7 +232,11 @@ import { titleFit } from '../lib/optical';
     progressText.textContent = `Guardando ${name} en tu web…`;
     await gh.retry(() => save(name, shas));
     taken.add(name);
-    result(name, `${mb(file.size)} · listo, ya lo podés elegir en el editor.`);
+    result(
+      name,
+      `${mb(file.size)} · listo, ya lo podés elegir en el editor.` +
+        (count > 1 ? ' Ahí va a figurar con unos 25 MB porque se guarda en partes: en la web se ve entero.' : ''),
+    );
     return true;
   }
 

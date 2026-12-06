@@ -5,7 +5,7 @@ import Icon from '../../components/Icon.astro';
 import { WEB3FORMS_KEY } from '../../config';
 import { getSite } from '../../lib/content';
 import { handle, withBase } from '../../lib/format';
-import { maybeImg } from '../../lib/media';
+import { maybeImg, upTo, widthsUpTo } from '../../lib/media';
 import { titleFit } from '../../lib/optical';
 
 const site = await getSite();
@@ -63,7 +63,7 @@ const thanks = new URL(withBase('/contacto/gracias/'), Astro.site).href;
       {
         picture && (
           <div class="pic">
-            <Image src={picture} alt={`${site.name} trabajando`} widths={[480, 800, 1000]} sizes="(max-width: 900px) 100vw, 40vw" />
+            <Image src={picture} alt={`${site.name} trabajando`} width={upTo(picture, 1400)} widths={widthsUpTo(picture, [480, 800, 1000, 1400])} sizes="(max-width: 900px) 100vw, 40vw" />
           </div>
         )
       }

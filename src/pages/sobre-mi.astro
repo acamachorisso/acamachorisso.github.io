@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import { getSite } from '../lib/content';
 import { paragraphs, withBase } from '../lib/format';
-import { img, upTo } from '../lib/media';
+import { img, upTo, widthsUpTo } from '../lib/media';
 
 const site = await getSite();
 ---
@@ -15,8 +15,8 @@ const site = await getSite();
       <Image
         src={img(site.portrait)}
         alt={`Retrato de ${site.name}`}
-        width={upTo(img(site.portrait), 1100)}
-        widths={[480, 800, 1100]}
+        width={upTo(img(site.portrait), 1600)}
+        widths={widthsUpTo(img(site.portrait), [480, 800, 1100, 1600])}
         sizes="(max-width: 900px) 100vw, 45vw"
         loading="eager"
       />

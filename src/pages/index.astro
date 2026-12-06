@@ -5,7 +5,8 @@ import Nav from '../components/Nav.astro';
 import Icon from '../components/Icon.astro';
 import { albumsLabel, getPhotoGroups, getShowreel, getSite, getVideoGroups, videoSummary } from '../lib/content';
 import { withBase } from '../lib/format';
-import { img, upTo } from '../lib/media';
+import type { ImageMetadata } from 'astro';
+import { img, upTo, widthsUpTo } from '../lib/media';
 
 const [site, photoGroups, videoGroups, showreel] = await Promise.all([
   getSite(),
@@ -20,6 +21,15 @@ const showreelUrl = showreel?.data.youtube
     ? withBase(showreel.data.file)
     : undefined;
 const poster = await getImage({ src: img(site.hero_poster), width: 1920, format: 'webp' });
+// Los accesos a Fotos y Videos son recuadros de 5:4 con la foto recortada: una foto más apaisada se agranda
+// hasta llenar el alto, así que el navegador tiene que pedir una versión más ancha que el recuadro.
+const tileSizes = (image: ImageMetadata) => {
+  const k = Math.max(1, image.width / image.height / (5 / 4));
+  return `(max-width: 760px) ${Math.round(100 * k)}vw, ${Math.round(50 * k)}vw`;
+};
+const photosCover = img(site.photos_cover);
+const videosCover = img(site.videos_cover);
+const aboutBackground = img(site.about_background);
 ---
 
 <Base current="inicio" nav={false}>
@@ -58,10 +68,10 @@ const poster = await getImage({ src: img(site.hero_poster), width: 1920, format:
     <!-- En el celular la foto se recorta alrededor de Agustín y se ve más ampliada: necesita la versión grande. -->
     <Image
       class="about-bg"
-      src={img(site.about_background)}
+      src={aboutBackground}
       alt=""
-      width={upTo(img(site.about_background), 2000)}
-      widths={[800, 1400, 2000]}
+      width={upTo(aboutBackground, 3000)}
+      widths={widthsUpTo(aboutBackground, [800, 1400, 2000, 3000])}
       sizes="(max-width: 760px) 250vw, 100vw"
     />
     <div class="about-in">
@@ -85,7 +95,7 @@ const poster = await getImage({ src: img(site.hero_poster), width: 1920, format:
         <div class="tiles">
           {photoGroups.length > 0 && (
             <a class="tile" href={withBase(`/fotos/${photoGroups[0].slug}/`)}>
-              <Image src={img(site.photos_cover)} alt="" width={upTo(img(site.photos_cover), 1400)} widths={[600, 900, 1400]} sizes="(max-width: 760px) 100vw, 50vw" />
+              <Image src={photosCover} alt="" width={upTo(photosCover, 2400)} widths={widthsUpTo(photosCover, [600, 900, 1400, 2000, 2400])} sizes={tileSizes(photosCover)} />
               <span class="tile-label">
                 <span class="tile-title wide">Fotos</span>
                 <span class="tile-meta caps">
@@ -97,7 +107,7 @@ const poster = await getImage({ src: img(site.hero_poster), width: 1920, format:
           )}
           {videoGroups.length > 0 && (
             <a class="tile" href={withBase('/videos/')}>
-              <Image src={img(site.videos_cover)} alt="" width={upTo(img(site.videos_cover), 1400)} widths={[600, 900, 1400]} sizes="(max-width: 760px) 100vw, 50vw" />
+              <Image src={videosCover} alt="" width={upTo(videosCover, 2400)} widths={widthsUpTo(videosCover, [600, 900, 1400, 2000, 2400])} sizes={tileSizes(videosCover)} />
               <span class="tile-label">
                 <span class="tile-title wide">Videos</span>
                 <span class="tile-meta caps">

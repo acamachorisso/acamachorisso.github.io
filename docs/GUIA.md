@@ -133,7 +133,7 @@ El editor no sube archivos de más de 20 MB. Para esos está **https://acamachor
 2. En el editor: **Videos** → **Nueva entrada** (o el video que ya tenías) → **Archivo MP4** → **Seleccionar**, y elegí el video de la lista. Si todavía no aparece, esperá un minuto y recargá.
 3. Portada, **Guardar** y sumalo a su sección, como siempre.
 
-En el editor, la vista previa de un video de más de 25 MB se corta: está guardado en partes y en la web se ve entero.
+Un video de más de 25 MB se guarda en partes: en el editor figura con unos 25 MB y la vista previa se corta, pero en la web se ve entero y con toda su calidad.
 
 **La primera vez** la página te pide una clave de tu cuenta de GitHub. Tocá **crear la clave en GitHub** (ya viene casi completa), en **Repository access** elegí **Only select repositories** y marcá **acamachorisso.github.io**, tocá **Generate token**, copiá la clave (empieza con `github_pat_`) y pegala en la página. Queda guardada en ese navegador y sirve también para Ordenar fotos; en otra compu hay que pegarla de nuevo.
 
