@@ -1,30 +1,37 @@
-title: "España"
-description: "Capturadas en abril de 2022 en Trujillo, Granada, Madrid, Sevilla y Córdoba."
-cover: /src/assets/fotos/espana/portada.jpg
+title: España
+description: Capturadas en abril de 2022 en Trujillo, Granada, Madrid, Sevilla y Córdoba.
+cover: /src/assets/fotos/img-3201.jpg
 photos:
-  - /src/assets/fotos/espana/esp-01.jpg
-  - /src/assets/fotos/espana/esp-02.jpg
-  - /src/assets/fotos/espana/esp-03.jpg
-  - /src/assets/fotos/espana/esp-04.jpg
-  - /src/assets/fotos/espana/esp-05.jpg
-  - /src/assets/fotos/espana/esp-06.jpg
-  - /src/assets/fotos/espana/esp-07.jpg
-  - /src/assets/fotos/espana/esp-08.jpg
-  - /src/assets/fotos/espana/esp-09.jpg
-  - /src/assets/fotos/espana/esp-10.jpg
-  - /src/assets/fotos/espana/esp-11.jpg
-  - /src/assets/fotos/espana/esp-12.jpg
-  - /src/assets/fotos/espana/esp-13.jpg
-  - /src/assets/fotos/espana/esp-14.jpg
-  - /src/assets/fotos/espana/esp-15.jpg
-  - /src/assets/fotos/espana/esp-16.jpg
-  - /src/assets/fotos/espana/esp-17.jpg
-  - /src/assets/fotos/espana/esp-18.jpg
-  - /src/assets/fotos/espana/esp-19.jpg
-  - /src/assets/fotos/espana/esp-20.jpg
-  - /src/assets/fotos/espana/esp-21.jpg
-  - /src/assets/fotos/espana/esp-22.jpg
-  - /src/assets/fotos/espana/esp-23.jpg
-  - /src/assets/fotos/espana/esp-24.jpg
-  - /src/assets/fotos/espana/esp-25.jpg
+  - /src/assets/fotos/img-2983.jpg
+  - /src/assets/fotos/img-2991.jpg
+  - /src/assets/fotos/img-3001.jpg
+  - /src/assets/fotos/img-3015.jpg
+  - /src/assets/fotos/img-3019.jpg
+  - /src/assets/fotos/img-3021.jpg
+  - /src/assets/fotos/img-3030.jpg
+  - /src/assets/fotos/img-3039.jpg
+  - /src/assets/fotos/img-3047.jpg
+  - /src/assets/fotos/img-3053.jpg
+  - /src/assets/fotos/img-3077.jpg
+  - /src/assets/fotos/img-3094.jpg
+  - /src/assets/fotos/img-3107.jpg
+  - /src/assets/fotos/img-3119.jpg
+  - /src/assets/fotos/img-3129.jpg
+  - /src/assets/fotos/img-3153.jpg
+  - /src/assets/fotos/img-3159.jpg
+  - /src/assets/fotos/img-3168.jpg
+  - /src/assets/fotos/img-3183.jpg
+  - /src/assets/fotos/img-3185.jpg
+  - /src/assets/fotos/img-3189.jpg
+  - /src/assets/fotos/img-3201.jpg
+  - /src/assets/fotos/img-3206.jpg
+  - /src/assets/fotos/img-3214.jpg
+  - /src/assets/fotos/img-3219.jpg
+  - /src/assets/fotos/img-3224.jpg
+  - /src/assets/fotos/img-3235.jpg
+  - /src/assets/fotos/img-3240.jpg
+  - /src/assets/fotos/img-3267.jpg
+  - /src/assets/fotos/img-3305.jpg
+  - /src/assets/fotos/img-3312.jpg
+  - /src/assets/fotos/img-3334.jpg
 hidden: false
