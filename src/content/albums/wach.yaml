@@ -1,23 +1,23 @@
-title: "Wach"
-kind: "Backstage"
-cover: /src/assets/fotos/wach/portada.jpg
+title: Wach
+kind: Backstage
+cover: /src/assets/fotos/img-6720.jpg
 photos:
-  - /src/assets/fotos/wach/wac-01.jpg
-  - /src/assets/fotos/wach/wac-02.jpg
-  - /src/assets/fotos/wach/wac-03.jpg
-  - /src/assets/fotos/wach/wac-04.jpg
-  - /src/assets/fotos/wach/wac-05.jpg
-  - /src/assets/fotos/wach/wac-06.jpg
-  - /src/assets/fotos/wach/wac-07.jpg
-  - /src/assets/fotos/wach/wac-08.jpg
-  - /src/assets/fotos/wach/wac-09.jpg
-  - /src/assets/fotos/wach/wac-10.jpg
-  - /src/assets/fotos/wach/wac-11.jpg
-  - /src/assets/fotos/wach/wac-12.jpg
-  - /src/assets/fotos/wach/wac-13.jpg
-  - /src/assets/fotos/wach/wac-14.jpg
-  - /src/assets/fotos/wach/wac-15.jpg
-  - /src/assets/fotos/wach/wac-16.jpg
-  - /src/assets/fotos/wach/wac-17.jpg
-  - /src/assets/fotos/wach/wac-18.jpg
+  - /src/assets/fotos/img-6720.jpg
+  - /src/assets/fotos/img-6732.jpg
+  - /src/assets/fotos/img-6741.jpg
+  - /src/assets/fotos/img-6781.jpg
+  - /src/assets/fotos/img-6845.jpg
+  - /src/assets/fotos/img-6853.jpg
+  - /src/assets/fotos/img-6863.jpg
+  - /src/assets/fotos/img-6898.jpg
+  - /src/assets/fotos/img-6988.jpg
+  - /src/assets/fotos/img-7002.jpg
+  - /src/assets/fotos/img-7027.jpg
+  - /src/assets/fotos/img-6230-mejorado-nr.jpg
+  - /src/assets/fotos/img-7120.jpg
+  - /src/assets/fotos/img-7155.jpg
+  - /src/assets/fotos/img-7161.jpg
+  - /src/assets/fotos/img-9709.jpg
+  - /src/assets/fotos/img-9716.jpg
+  - /src/assets/fotos/img-9741.jpg
 hidden: false
