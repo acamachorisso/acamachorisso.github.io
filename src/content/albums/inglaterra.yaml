@@ -1,30 +1,54 @@
-title: "Inglaterra"
-description: "Capturadas en abril de 2022 en Londres, Oxford y Bath."
-cover: /src/assets/fotos/inglaterra/portada.jpg
+title: Inglaterra
+description: Capturadas en abril de 2022 en Londres, Oxford y Bath.
+cover: /src/assets/fotos/img-2831.jpg
 photos:
-  - /src/assets/fotos/inglaterra/ing-01.jpg
-  - /src/assets/fotos/inglaterra/ing-02.jpg
-  - /src/assets/fotos/inglaterra/ing-03.jpg
-  - /src/assets/fotos/inglaterra/ing-04.jpg
-  - /src/assets/fotos/inglaterra/ing-05.jpg
-  - /src/assets/fotos/inglaterra/ing-06.jpg
-  - /src/assets/fotos/inglaterra/ing-07.jpg
-  - /src/assets/fotos/inglaterra/ing-08.jpg
-  - /src/assets/fotos/inglaterra/ing-09.jpg
-  - /src/assets/fotos/inglaterra/ing-10.jpg
-  - /src/assets/fotos/inglaterra/ing-11.jpg
-  - /src/assets/fotos/inglaterra/ing-12.jpg
-  - /src/assets/fotos/inglaterra/ing-13.jpg
-  - /src/assets/fotos/inglaterra/ing-14.jpg
-  - /src/assets/fotos/inglaterra/ing-15.jpg
-  - /src/assets/fotos/inglaterra/ing-16.jpg
-  - /src/assets/fotos/inglaterra/ing-17.jpg
-  - /src/assets/fotos/inglaterra/ing-18.jpg
-  - /src/assets/fotos/inglaterra/ing-19.jpg
-  - /src/assets/fotos/inglaterra/ing-20.jpg
-  - /src/assets/fotos/inglaterra/ing-21.jpg
-  - /src/assets/fotos/inglaterra/ing-22.jpg
-  - /src/assets/fotos/inglaterra/ing-23.jpg
-  - /src/assets/fotos/inglaterra/ing-24.jpg
-  - /src/assets/fotos/inglaterra/ing-25.jpg
+  - /src/assets/fotos/img-2540.jpg
+  - /src/assets/fotos/img-2541.jpg
+  - /src/assets/fotos/img-2549.jpg
+  - /src/assets/fotos/img-2552.jpg
+  - /src/assets/fotos/img-2564.jpg
+  - /src/assets/fotos/img-2576.jpg
+  - /src/assets/fotos/img-2598.jpg
+  - /src/assets/fotos/img-2612.jpg
+  - /src/assets/fotos/img-2614.jpg
+  - /src/assets/fotos/img-2631.jpg
+  - /src/assets/fotos/img-2636.jpg
+  - /src/assets/fotos/img-2643.jpg
+  - /src/assets/fotos/img-2646.jpg
+  - /src/assets/fotos/img-2652.jpg
+  - /src/assets/fotos/img-2660.jpg
+  - /src/assets/fotos/img-2662.jpg
+  - /src/assets/fotos/img-2675.jpg
+  - /src/assets/fotos/img-2682.jpg
+  - /src/assets/fotos/img-2692.jpg
+  - /src/assets/fotos/img-2701.jpg
+  - /src/assets/fotos/img-2723.jpg
+  - /src/assets/fotos/img-2731.jpg
+  - /src/assets/fotos/img-2763.jpg
+  - /src/assets/fotos/img-2770.jpg
+  - /src/assets/fotos/img-2777.jpg
+  - /src/assets/fotos/img-2778.jpg
+  - /src/assets/fotos/img-2780.jpg
+  - /src/assets/fotos/img-2787.jpg
+  - /src/assets/fotos/img-2798.jpg
+  - /src/assets/fotos/img-2800.jpg
+  - /src/assets/fotos/img-2807.jpg
+  - /src/assets/fotos/img-2831.jpg
+  - /src/assets/fotos/img-2834.jpg
+  - /src/assets/fotos/img-2838.jpg
+  - /src/assets/fotos/img-2846.jpg
+  - /src/assets/fotos/img-2851.jpg
+  - /src/assets/fotos/img-2854.jpg
+  - /src/assets/fotos/img-2859.jpg
+  - /src/assets/fotos/img-2873.jpg
+  - /src/assets/fotos/img-2886.jpg
+  - /src/assets/fotos/img-2891.jpg
+  - /src/assets/fotos/img-2900.jpg
+  - /src/assets/fotos/img-2901.jpg
+  - /src/assets/fotos/img-2905.jpg
+  - /src/assets/fotos/img-2930.jpg
+  - /src/assets/fotos/img-2945.jpg
+  - /src/assets/fotos/img-2948.jpg
+  - /src/assets/fotos/img-2968.jpg
+  - /src/assets/fotos/img-2974.jpg
 hidden: false
