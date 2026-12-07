@@ -1,14 +1,14 @@
 title: Macro
-cover: /src/assets/fotos/img-1984.jpg
+cover: /src/assets/fotos/macro/img-1984.jpg
 photos:
-  - /src/assets/fotos/img-1984.jpg
-  - /src/assets/fotos/img-1986.jpg
-  - /src/assets/fotos/img-1990.jpg
-  - /src/assets/fotos/img-1993.jpg
-  - /src/assets/fotos/img-2005.jpg
-  - /src/assets/fotos/img-2021.jpg
-  - /src/assets/fotos/img-2035.jpg
-  - /src/assets/fotos/img-2036.jpg
-  - /src/assets/fotos/img-2045.jpg
-  - /src/assets/fotos/img-2056.jpg
+  - /src/assets/fotos/macro/img-1984.jpg
+  - /src/assets/fotos/macro/img-1986.jpg
+  - /src/assets/fotos/macro/img-1990.jpg
+  - /src/assets/fotos/macro/img-1993.jpg
+  - /src/assets/fotos/macro/img-2005.jpg
+  - /src/assets/fotos/macro/img-2021.jpg
+  - /src/assets/fotos/macro/img-2035.jpg
+  - /src/assets/fotos/macro/img-2036.jpg
+  - /src/assets/fotos/macro/img-2045.jpg
+  - /src/assets/fotos/macro/img-2056.jpg
 hidden: false
