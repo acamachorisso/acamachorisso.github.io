@@ -1,16 +1,16 @@
 title: Santa Bárbara
 kind: Producto · Calzado
-cover: /src/assets/fotos/img-1158.jpg
+cover: /src/assets/fotos/santa-barbara/img-1158.jpg
 photos:
-  - /src/assets/fotos/img-1158.jpg
-  - /src/assets/fotos/img-1118.jpg
-  - /src/assets/fotos/img-1174.jpg
-  - /src/assets/fotos/img-1224.jpg
-  - /src/assets/fotos/img-1318.jpg
-  - /src/assets/fotos/img-1289.jpg
-  - /src/assets/fotos/img-1250.jpg
-  - /src/assets/fotos/img-1321.jpg
-  - /src/assets/fotos/img-1329.jpg
-  - /src/assets/fotos/img-1379.jpg
-  - /src/assets/fotos/img-1516.jpg
+  - /src/assets/fotos/santa-barbara/img-1158.jpg
+  - /src/assets/fotos/santa-barbara/img-1118.jpg
+  - /src/assets/fotos/santa-barbara/img-1174.jpg
+  - /src/assets/fotos/santa-barbara/img-1224.jpg
+  - /src/assets/fotos/santa-barbara/img-1318.jpg
+  - /src/assets/fotos/santa-barbara/img-1289.jpg
+  - /src/assets/fotos/santa-barbara/img-1250.jpg
+  - /src/assets/fotos/santa-barbara/img-1321.jpg
+  - /src/assets/fotos/santa-barbara/img-1329.jpg
+  - /src/assets/fotos/santa-barbara/img-1379.jpg
+  - /src/assets/fotos/santa-barbara/img-1516.jpg
 hidden: false
