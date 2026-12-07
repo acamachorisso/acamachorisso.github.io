@@ -1,16 +1,16 @@
-title: "Santa Bárbara"
-kind: "Producto · Calzado"
-cover: /src/assets/fotos/santa-barbara/portada.jpg
+title: Santa Bárbara
+kind: Producto · Calzado
+cover: /src/assets/fotos/img-1158.jpg
 photos:
-  - /src/assets/fotos/santa-barbara/sba-01.jpg
-  - /src/assets/fotos/santa-barbara/sba-02.jpg
-  - /src/assets/fotos/santa-barbara/sba-03.jpg
-  - /src/assets/fotos/santa-barbara/sba-04.jpg
-  - /src/assets/fotos/santa-barbara/sba-05.jpg
-  - /src/assets/fotos/santa-barbara/sba-06.jpg
-  - /src/assets/fotos/santa-barbara/sba-07.jpg
-  - /src/assets/fotos/santa-barbara/sba-08.jpg
-  - /src/assets/fotos/santa-barbara/sba-09.jpg
-  - /src/assets/fotos/santa-barbara/sba-10.jpg
-  - /src/assets/fotos/santa-barbara/sba-11.jpg
+  - /src/assets/fotos/img-1158.jpg
+  - /src/assets/fotos/img-1118.jpg
+  - /src/assets/fotos/img-1174.jpg
+  - /src/assets/fotos/img-1224.jpg
+  - /src/assets/fotos/img-1318.jpg
+  - /src/assets/fotos/img-1289.jpg
+  - /src/assets/fotos/img-1250.jpg
+  - /src/assets/fotos/img-1321.jpg
+  - /src/assets/fotos/img-1329.jpg
+  - /src/assets/fotos/img-1379.jpg
+  - /src/assets/fotos/img-1516.jpg
 hidden: false
