@@ -1,16 +1,16 @@
-title: "Punta del Este"
-cover: /src/assets/fotos/punta-del-este/portada.jpg
+title: Punta del Este
+cover: /src/assets/fotos/img-6974.jpg
 photos:
-  - /src/assets/fotos/punta-del-este/pde-01.jpg
-  - /src/assets/fotos/punta-del-este/pde-02.jpg
-  - /src/assets/fotos/punta-del-este/pde-03.jpg
-  - /src/assets/fotos/punta-del-este/pde-04.jpg
-  - /src/assets/fotos/punta-del-este/pde-05.jpg
-  - /src/assets/fotos/punta-del-este/pde-06.jpg
-  - /src/assets/fotos/punta-del-este/pde-07.jpg
-  - /src/assets/fotos/punta-del-este/pde-08.jpg
-  - /src/assets/fotos/punta-del-este/pde-09.jpg
-  - /src/assets/fotos/punta-del-este/pde-10.jpg
-  - /src/assets/fotos/punta-del-este/pde-11.jpg
-  - /src/assets/fotos/punta-del-este/pde-12.jpg
+  - /src/assets/fotos/img-6723.jpg
+  - /src/assets/fotos/img-6727.jpg
+  - /src/assets/fotos/img-6737.jpg
+  - /src/assets/fotos/img-6762.jpg
+  - /src/assets/fotos/img-6964.jpg
+  - /src/assets/fotos/img-6965.jpg
+  - /src/assets/fotos/img-6966.jpg
+  - /src/assets/fotos/img-6972.jpg
+  - /src/assets/fotos/img-6974.jpg
+  - /src/assets/fotos/img-6975.jpg
+  - /src/assets/fotos/img-6998.jpg
+  - /src/assets/fotos/img-7040.jpg
 hidden: false
