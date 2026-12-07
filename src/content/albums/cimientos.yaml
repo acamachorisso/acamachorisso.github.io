@@ -1,23 +1,23 @@
-title: "Cimientos"
-kind: "Evento"
-cover: /src/assets/fotos/cimientos/portada.jpg
+title: Cimientos
+kind: Evento
+cover: /src/assets/fotos/img-3709-mejorado-nr.jpg
 photos:
-  - /src/assets/fotos/cimientos/cim-01.jpg
-  - /src/assets/fotos/cimientos/cim-02.jpg
-  - /src/assets/fotos/cimientos/cim-03.jpg
-  - /src/assets/fotos/cimientos/cim-04.jpg
-  - /src/assets/fotos/cimientos/cim-05.jpg
-  - /src/assets/fotos/cimientos/cim-06.jpg
-  - /src/assets/fotos/cimientos/cim-07.jpg
-  - /src/assets/fotos/cimientos/cim-08.jpg
-  - /src/assets/fotos/cimientos/cim-09.jpg
-  - /src/assets/fotos/cimientos/cim-10.jpg
-  - /src/assets/fotos/cimientos/cim-11.jpg
-  - /src/assets/fotos/cimientos/cim-12.jpg
-  - /src/assets/fotos/cimientos/cim-13.jpg
-  - /src/assets/fotos/cimientos/cim-14.jpg
-  - /src/assets/fotos/cimientos/cim-15.jpg
-  - /src/assets/fotos/cimientos/cim-16.jpg
-  - /src/assets/fotos/cimientos/cim-17.jpg
-  - /src/assets/fotos/cimientos/cim-18.jpg
+  - /src/assets/fotos/img-3576.jpg
+  - /src/assets/fotos/img-3621.jpg
+  - /src/assets/fotos/img-3674-mejorado-nr.jpg
+  - /src/assets/fotos/img-3680.jpg
+  - /src/assets/fotos/img-3709-mejorado-nr.jpg
+  - /src/assets/fotos/img-3710.jpg
+  - /src/assets/fotos/img-3718-mejorado-nr-editar.jpg
+  - /src/assets/fotos/img-3764-mejorado-nr.jpg
+  - /src/assets/fotos/img-3778-mejorado-nr-editar.jpg
+  - /src/assets/fotos/img-3877.jpg
+  - /src/assets/fotos/img-3880-mejorado-nr-editar.jpg
+  - /src/assets/fotos/img-3911-mejorado-nr.jpg
+  - /src/assets/fotos/img-3927-mejorado-nr.jpg
+  - /src/assets/fotos/img-3945-mejorado-nr.jpg
+  - /src/assets/fotos/img-3947-mejorado-nr.jpg
+  - /src/assets/fotos/img-3953-mejorado-nr.jpg
+  - /src/assets/fotos/img-3981-mejorado-nr.jpg
+  - /src/assets/fotos/img-4005-mejorado-nr.jpg
 hidden: false
