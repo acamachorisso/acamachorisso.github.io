@@ -1,28 +1,28 @@
-title: "Causa x Aiguá"
-kind: "Evento"
-cover: /src/assets/fotos/causa-x-aigua/portada.jpg
+title: Causa x Aiguá
+kind: Evento
+cover: /src/assets/fotos/img-0755.jpg
 photos:
-  - /src/assets/fotos/causa-x-aigua/aig-01.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-02.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-03.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-04.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-05.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-06.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-07.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-08.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-09.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-10.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-11.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-12.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-13.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-14.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-15.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-16.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-17.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-18.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-19.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-20.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-21.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-22.jpg
-  - /src/assets/fotos/causa-x-aigua/aig-23.jpg
+  - /src/assets/fotos/img-0745.jpg
+  - /src/assets/fotos/img-0747.jpg
+  - /src/assets/fotos/img-0749.jpg
+  - /src/assets/fotos/img-0751.jpg
+  - /src/assets/fotos/img-0755.jpg
+  - /src/assets/fotos/img-0767.jpg
+  - /src/assets/fotos/img-0774.jpg
+  - /src/assets/fotos/img-0787.jpg
+  - /src/assets/fotos/img-0795.jpg
+  - /src/assets/fotos/img-0802.jpg
+  - /src/assets/fotos/img-0809.jpg
+  - /src/assets/fotos/img-0819.jpg
+  - /src/assets/fotos/img-0830.jpg
+  - /src/assets/fotos/img-0838.jpg
+  - /src/assets/fotos/img-0898.jpg
+  - /src/assets/fotos/img-0914.jpg
+  - /src/assets/fotos/img-0919.jpg
+  - /src/assets/fotos/img-0929.jpg
+  - /src/assets/fotos/img-0945.jpg
+  - /src/assets/fotos/img-0951.jpg
+  - /src/assets/fotos/img-0960.jpg
+  - /src/assets/fotos/img-0974.jpg
+  - /src/assets/fotos/img-0981.jpg
 hidden: false
