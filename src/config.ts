@@ -21,5 +21,13 @@ export const MAX_HERO_VIDEO_MB = 20;
 /** GitHub Pages no publica webs de más de 1 GB: el build frena antes, con un aviso que dice qué pesa más. */
 export const MAX_SITE_MB = 1000;
 
+/**
+ * Códigos de Google Search Console (Prefijo de la URL → Etiqueta HTML): prueban que la web es nuestra para ver
+ * cómo aparece en Google. No son secretos (Google los lee del HTML). Pueden ir varios, uno por cuenta: no borres
+ * uno sin avisar, porque esa cuenta (y los que agregó como propietarios) pierde el acceso.
+ * - 9/12/2026: cuenta de Juani.
+ */
+export const GOOGLE_VERIFICATION = ['xfVOCN2H5JWEnHEKI4ND8wCBNagEmQBrLhJtnYIToz0'];
+
 /** El repo de la web, donde /subir/ guarda los videos. */
 export const REPO = 'acamachorisso/acamachorisso.github.io';

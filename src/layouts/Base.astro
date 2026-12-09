@@ -7,6 +7,7 @@ import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import { GOOGLE_VERIFICATION } from '../config';
 import { getSite } from '../lib/content';
 import { withBase } from '../lib/format';
 import { img } from '../lib/media';
@@ -48,6 +49,7 @@ const shareUrl = new URL(share.src, Astro.site);
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical.href} />
     {noindex && <meta name="robots" content="noindex" />}
+    {GOOGLE_VERIFICATION.map((code) => <meta name="google-site-verification" content={code} />)}
     {redirect && <meta http-equiv="refresh" content={`0; url=${withBase(redirect)}`} />}
     <meta name="theme-color" content="#0a0a0a" />
     <link rel="icon" type="image/png" href={withBase('/favicon.png')} />
