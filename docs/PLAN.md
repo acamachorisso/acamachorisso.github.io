@@ -150,7 +150,7 @@ Una sección o subsección sin contenido no aparece en el menú ni genera págin
 | Inicio | `/` | Video a pantalla completa (`100svh`), nombre, Sobre mí corto sobre una foto de fondo y, en Trabajo, solo los accesos a Videos y Fotos (las categorías de Fotos están en el menú y en `/fotos/`) |
 | Videos | `/videos/` | Una sección por cada sección de Videos, en orden, con su contador ("Proyectos (9)"). Las horizontales en grilla y las verticales en carrusel con reproductor; los "Próximamente" al final de cada una |
 | Fotos | `/fotos/` | Redirige a la primera categoría con álbumes |
-| Categoría | `/fotos/<categoría>/` (hoy `viajes`, `trabajos`, `personales`) | Álbumes con portada, cantidad de fotos y descripción. En la compu, de a dos grandes y al final tres más chicos; si son pares (4 o más), el último va solo a todo el ancho (desde el 9/12: con 4, tres y uno). En tablet de a dos, en el celular de a uno |
+| Categoría | `/fotos/<categoría>/` (hoy `viajes`, `trabajos`, `personales`) | Álbumes con portada, cantidad de fotos y descripción. De a dos grandes; si son impares, los tres últimos más chicos (de a tres). En el celular, de a uno |
 | Álbum | `/fotos/<álbum>/` | Grilla de fotos (3 columnas en la compu, 2 en tablet y celular; desde el 9/12 en el orden del editor leído de izquierda a derecha: cada foto entra en la columna más corta), visor a pantalla completa (teclado y gestos), álbum anterior y siguiente |
 | Sobre mí | `/sobre-mi/` | Retrato y bio completa, centrada a la altura del retrato (la ficha Hace/Para/Proceso/Formación se sacó el 25/11) |
 | Contacto | `/contacto/` | Formulario, email y redes |

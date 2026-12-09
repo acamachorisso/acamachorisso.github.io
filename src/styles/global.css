@@ -906,12 +906,6 @@ a.short:focus-visible img {
 .albums > li.small {
   grid-column: span 2;
 }
-.albums > li.wide {
-  grid-column: 1 / -1;
-}
-.albums > li.wide .alb-img {
-  aspect-ratio: 21 / 9;
-}
 .alb {
   display: flex;
   flex-direction: column;
@@ -1925,12 +1919,8 @@ a.short:focus-visible img {
   .masonry {
     --cols: 2;
   }
-  .albums > li.small,
-  .albums > li.wide {
+  .albums > li.small {
     grid-column: span 3;
-  }
-  .albums > li.wide .alb-img {
-    aspect-ratio: 3 / 2;
   }
 }
 
@@ -2041,8 +2031,7 @@ a.short:focus-visible img {
     padding-bottom: 72px;
   }
   .albums > li,
-  .albums > li.small,
-  .albums > li.wide {
+  .albums > li.small {
     grid-column: auto;
   }
   .alb-open {
