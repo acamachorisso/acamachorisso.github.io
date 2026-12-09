@@ -8,7 +8,7 @@ import Icon from '../../components/Icon.astro';
 import Viewer from '../../components/Viewer.astro';
 import { albumsLabel, getAlbumWarnings, getPhotoGroups, getUnusedPhotos, photosLabel, type Album, type CategoryGroup } from '../../lib/content';
 import { withBase } from '../../lib/format';
-import { img, upTo } from '../../lib/media';
+import { img, upTo, widthsUpTo } from '../../lib/media';
 import { leftBearing, titleFit } from '../../lib/optical';
 
 type Props =
@@ -53,8 +53,13 @@ const props = Astro.props as Props;
 const { group } = props;
 const categoryTitle = group.category.data.title;
 
-// Álbumes en la grilla: de a dos grandes; si son impares, los tres últimos van más chicos (de a tres).
-const sizeOf = (i: number, n: number) => (n % 2 === 1 && n >= 3 && i >= n - 3 ? 'small' : 'big');
+// Álbumes en la grilla (en la compu): de a dos grandes y, al final, tres más chicos (de a tres). Si son pares
+// (4 o más), después de esos tres va el último solo, a todo el ancho. En tablet, todos de a dos; en el celular, de a uno.
+const sizeOf = (i: number, n: number) => {
+  if (n < 3) return 'big';
+  if (n % 2 === 1) return i >= n - 3 ? 'small' : 'big';
+  return i === n - 1 ? 'wide' : i >= n - 4 ? 'small' : 'big';
+};
 
 // Fotos del álbum: miniatura para la grilla y versión grande para el visor.
 const photos =
@@ -111,9 +116,13 @@ const photos =
                 <Image
                   src={img(album.data.cover)}
                   alt=""
-                  width={upTo(img(album.data.cover), 1200)}
-                  widths={[480, 800, 1200]}
-                  sizes="(max-width: 760px) 100vw, 50vw"
+                  {...(sizeOf(i, group.albums.length) === 'wide'
+                    ? {
+                        width: upTo(img(album.data.cover), 2800),
+                        widths: widthsUpTo(img(album.data.cover), [800, 1200, 2000, 2800]),
+                        sizes: '(max-width: 760px) 100vw, (max-width: 1000px) 50vw, 100vw',
+                      }
+                    : { width: upTo(img(album.data.cover), 1200), widths: [480, 800, 1200], sizes: '(max-width: 760px) 100vw, 50vw' })}
                   loading={i < 2 ? 'eager' : 'lazy'}
                   fetchpriority={i === 0 ? 'high' : 'auto'}
                 />
@@ -183,6 +192,40 @@ const photos =
             </li>
           ))}
         </ul>
+        <script is:inline>
+          // Las fotos van en el orden del álbum leído de izquierda a derecha, como en el editor: cada una entra
+          // en la columna que va más corta (si dos empatan, la de la izquierda). Sin JavaScript quedan en
+          // columnas de arriba abajo, que también se ve bien.
+          (() => {
+            const list = document.currentScript.previousElementSibling;
+            const items = [...list.children].map((li) => {
+              const img = li.querySelector('img');
+              return { li, ratio: img.getAttribute('height') / img.getAttribute('width') };
+            });
+            let last = '';
+            const place = () => {
+              const style = getComputedStyle(list);
+              const cols = Number(style.getPropertyValue('--cols')) || 3;
+              const gap = parseFloat(style.getPropertyValue('--gap')) || 0;
+              const key = `${list.clientWidth} ${cols} ${gap}`;
+              if (key === last) return;
+              last = key;
+              const width = (list.clientWidth - gap * (cols - 1)) / cols;
+              const heights = Array(cols).fill(0);
+              for (const { li, ratio } of items) {
+                const lowest = Math.min(...heights);
+                const c = heights.findIndex((h) => h < lowest + 2);
+                li.style.left = `${c * (width + gap)}px`;
+                li.style.top = `${heights[c]}px`;
+                heights[c] += width * ratio + gap;
+              }
+              list.style.height = `${Math.max(gap, ...heights) - gap}px`;
+            };
+            list.classList.add('rows');
+            place();
+            new ResizeObserver(place).observe(list);
+          })();
+        </script>
         {(props.prev || props.next) && (
           <nav class="pager" aria-label="Otros álbumes">
             {props.prev && (

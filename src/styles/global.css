@@ -906,6 +906,12 @@ a.short:focus-visible img {
 .albums > li.small {
   grid-column: span 2;
 }
+.albums > li.wide {
+  grid-column: 1 / -1;
+}
+.albums > li.wide .alb-img {
+  aspect-ratio: 21 / 9;
+}
 .alb {
   display: flex;
   flex-direction: column;
@@ -1000,15 +1006,27 @@ a.short:focus-visible img {
   opacity: 0.88;
 }
 .masonry {
-  columns: 3;
-  column-gap: 16px;
+  --cols: 3;
+  --gap: 16px;
+  columns: var(--cols);
+  column-gap: var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .masonry > li {
   break-inside: avoid;
-  margin: 0 0 16px;
+  margin: 0 0 var(--gap);
+}
+/* Con JavaScript, cada foto va en la columna más corta, en el orden del álbum (ver fotos/[slug].astro). */
+.masonry.rows {
+  columns: auto;
+  position: relative;
+}
+.masonry.rows > li {
+  position: absolute;
+  width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  margin: 0;
 }
 .ph {
   display: block;
@@ -1905,10 +1923,14 @@ a.short:focus-visible img {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .masonry {
-    columns: 2;
+    --cols: 2;
   }
-  .albums > li.small {
+  .albums > li.small,
+  .albums > li.wide {
     grid-column: span 3;
+  }
+  .albums > li.wide .alb-img {
+    aspect-ratio: 3 / 2;
   }
 }
 
@@ -2019,7 +2041,8 @@ a.short:focus-visible img {
     padding-bottom: 72px;
   }
   .albums > li,
-  .albums > li.small {
+  .albums > li.small,
+  .albums > li.wide {
     grid-column: auto;
   }
   .alb-open {
@@ -2027,10 +2050,7 @@ a.short:focus-visible img {
     transform: none;
   }
   .masonry {
-    column-gap: 10px;
-  }
-  .masonry > li {
-    margin-bottom: 10px;
+    --gap: 10px;
   }
   .pager {
     padding-bottom: 72px;

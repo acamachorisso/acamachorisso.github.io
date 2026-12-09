@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # para guardar en main las fotos achicadas
 
 concurrency:
   group: pages-${{ github.ref }}
@@ -24,6 +24,25 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Las fotos de más de 3000 px se achican y se guardan en main con el mismo nombre: en la web se ven
+      # igual y el editor no se traba con las miniaturas (muestra cada foto con el archivo entero).
+      # Un push con la clave de Actions no vuelve a disparar esta publicación: sigue con las fotos achicadas.
+      - name: Achicar fotos grandes
+        if: github.ref == 'refs/heads/main'
+        run: |
+          node scripts/achicar-fotos.mjs
+          if [ -n "$(git status --porcelain -- src/assets)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- src/assets
+            git commit -q -m "Achicar fotos de más de 3000 px (automático)"
+            for i in 1 2 3; do
+              if git pull -q --rebase origin main && git push -q origin HEAD:main; then exit 0; fi
+              git rebase --abort 2>/dev/null || true
+              sleep 5
+            done
+            echo "::warning::No se pudieron guardar las fotos achicadas: se van a achicar en la próxima publicación."
+          fi
       # Las fotos optimizadas se guardan entre publicaciones: así solo se procesan las nuevas
       # y un cambio desde el editor sale online en 1 o 2 minutos.
       - uses: actions/cache@v6

@@ -46,6 +46,7 @@ El editor sale en el idioma de tu navegador. Si lo ves en inglés, el nombre del
 - **Cada foto, hasta 20 MB.** Si pesa más, el editor no la sube y avisa que supera el límite.
 - **Si vas a subir muchas, achicalas antes en https://acamachorisso.github.io/achicar/** (guardala en favoritos). Arrastrá todas las fotos juntas, aunque sean cientos, o elegí la carpeta entera. Se achican en tu compu, sin subirse a ningún lado, y te bajás un **.zip** con todas: descomprimilo y subí esas fotos al editor. Quedan en 3000 px y calidad 90: la web muestra hasta 2560 px, así que se ven igual que el original, y pesan unas 15 veces menos. GitHub, donde se guarda tu web, recomienda no pasar de 5 GB: 300 fotos originales de 19 MB ya lo pasan, y achicadas ocupan unos 400 MB.
 - Sirve también para cualquier foto de más de 20 MB.
+- Si subís alguna sin achicar, **se achica sola al publicar**: la web la guarda en 3000 px con el mismo nombre, para que el editor no se trabe mostrando fotos de 20 MB. En el editor puede tardar unos minutos en aparecer achicada. Igual, si son muchas, achicalas antes: la original queda guardada en el historial de GitHub y ocupa lugar.
 - Si exportás desde Lightroom, también sirve: JPG, lado largo 3000 px, calidad 90.
 - Las fotos **.HEIC** del iPhone no sirven: exportalas como JPG.
 
@@ -57,7 +58,7 @@ El editor sale en el idioma de tu navegador. Si lo ves en inglés, el nombre del
    - **Tipo** (opcional): una etiqueta corta, como Evento o Producto.
    - **Descripción** (opcional): una o dos líneas.
    - **Portada**: la foto que se ve en la lista de álbumes.
-   - **Fotos**: con **Subir** elegís varias a la vez en la ventana de la compu (Ctrl o Shift); con **Seleccionar**, las que ya subiste. **Arrastrá las miniaturas para cambiar el orden**: así se ven en la web.
+   - **Fotos**: con **Subir** elegís varias a la vez en la ventana de la compu (Ctrl o Shift); con **Seleccionar**, las que ya subiste. **Arrastrá las miniaturas para cambiar el orden**: en la web se ven en ese orden, de izquierda a derecha (en la compu, de a tres por fila).
 3. **Guardar**.
 4. **Sumalo a su categoría**: **Categorías de fotos** → por ejemplo **Viajes** → en **Álbumes**, tocá **Agregar elemento**, elegí el álbum nuevo, arrastralo al lugar donde lo querés y tocá **Guardar**. Hasta que no esté en una categoría, el álbum no se ve en la web.
 
