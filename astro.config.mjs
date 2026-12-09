@@ -15,7 +15,7 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   integrations: [
-    sitemap({ filter: (page) => !['/contacto/gracias/', '/achicar/', '/subir/', '/ordenar/'].some((path) => page.includes(path)) }),
+    sitemap({ filter: (page) => !['/contacto/gracias/', '/achicar/', '/achicar-video/', '/subir/', '/ordenar/'].some((path) => page.includes(path)) }),
     // Une los videos que /subir/ guarda en partes y frena si la web pasa 1 GB (ver src/lib/video-parts.ts).
     videoParts(),
   ],

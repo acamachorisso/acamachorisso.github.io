@@ -117,7 +117,7 @@ Mientras se guarda podés seguir eligiendo otras: las acciones se hacen en orden
 
 ### Agregar un video MP4 (por ejemplo, un video corto)
 
-1. Exportalo en **MP4 (H.264)**. Conviene que los cortos pesen menos de 15 MB, para que arranquen rápido en el celular. Los **.MOV** del celular no sirven.
+1. Exportalo en **MP4 (H.264)** y **achicalo en https://acamachorisso.github.io/achicar-video/** (ver [Achicar un video](#achicar-un-video-antes-de-subirlo)). Los **.MOV** del celular no sirven.
 2. **Videos** → **Nueva entrada** → título.
 3. **Archivo MP4**: subilo. El editor sube **hasta 20 MB**; si pesa más, mirá [Videos de más de 20 MB](#videos-de-más-de-20-mb).
 4. **Portada**: obligatoria. Es un cuadro del video en JPG.
@@ -125,6 +125,15 @@ Mientras se guarda podés seguir eligiendo otras: las acciones se hacen en orden
 6. Sumalo a su sección, como en el paso 6 de arriba.
 
 Cada video lleva **un link de YouTube o un MP4, no los dos**.
+
+### Achicar un video antes de subirlo
+
+Lo que exporta tu programa de edición suele pesar el doble o el triple de lo que hace falta para la web: un reel de 34 segundos a 23 Mbps pesa 99 MB, tarda en arrancar en el celular y llena la web. **https://acamachorisso.github.io/achicar-video/** (guardala en favoritos) lo deja con la misma resolución y el mismo audio, y en pantalla se ve igual:
+
+1. Abrila en **Chrome** y arrastrá el video (o varios). Se achica en tu compu, sin subirse a ningún lado; no cierres la pestaña mientras tanto.
+2. Tocá **Descargar**. Si pesa hasta 20 MB, subilo en el editor; si pesa más, en [Subir videos](#videos-de-más-de-20-mb).
+
+Si dice que **ya está liviano**, subí el original como está. Los videos **HDR** (como los que graba el iPhone) no los achica: exportalos en SDR (Rec. 709) desde tu programa.
 
 ### Videos de más de 20 MB
 
@@ -138,7 +147,7 @@ Un video de más de 25 MB se guarda en partes: en el editor figura con unos 25 M
 
 **La primera vez** la página te pide una clave de tu cuenta de GitHub. Tocá **crear la clave en GitHub** (ya viene casi completa), en **Repository access** elegí **Only select repositories** y marcá **acamachorisso.github.io**, tocá **Generate token**, copiá la clave (empieza con `github_pat_`) y pegala en la página. Queda guardada en ese navegador y sirve también para Ordenar fotos; en otra compu hay que pegarla de nuevo.
 
-Toda la web (fotos y videos) puede pesar hasta 1 GB, lo máximo que publica GitHub. Si se pasa, la publicación se frena y dice qué videos pesan más: borrá los que ya no uses desde **Medios**. Los **videos largos** (proyectos, videoclips) conviene subirlos a YouTube y usar el link: se ven mejor con cualquier conexión.
+Toda la web (fotos y videos) puede pesar hasta 1 GB, lo máximo que publica GitHub. Si se pasa, la publicación se frena y dice qué videos pesan más: achicalos en [Achicar videos](#achicar-un-video-antes-de-subirlo) y volvé a subirlos con el mismo nombre, o borrá los que ya no uses desde **Medios**. Los **videos largos** (proyectos, videoclips) conviene subirlos a YouTube y usar el link: se ven mejor con cualquier conexión.
 
 ### Créditos (opcional)
 

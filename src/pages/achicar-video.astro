@@ -1,0 +1,221 @@
+---
+// Herramienta para Agustín: achica reels y videos en el navegador (sin subirlos a ningún lado) para que pesen lo
+// justo para la web: H.264, hasta 1920 px de lado y el mismo audio. Usa WebCodecs a través de mediabunny.
+// Probado el 9/12/2026 en Edge (Windows) contra el original, con VMAF (100 = idéntico; desde 95 no se nota):
+// - Calidad constante (quantizer 22, como el CRF de ffmpeg) con la placa de video: un reel de 68 MB quedó en 18 MB,
+//   VMAF 99,8 y ningún cuadro bajo 95. Es lo que se usa si el navegador lo permite.
+// - Por Mbps con la placa de video (lo único que queda en algunos navegadores) los cortes de escena salían con
+//   bloques (cuadros con VMAF 38): no se usa nunca.
+// - Por software a 12 Mbps (Chrome): 28 MB, VMAF 99,7, peor cuadro 86. Queda de respaldo.
+// Si no hay ninguna de las dos, pide abrir la página en Chrome. Sin menú ni Google; el link está en el editor y en la guía.
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/format';
+import { titleFit } from '../lib/optical';
+---
+
+<Base title="Achicar videos" noindex>
+  <div class="simple wrap shrink" data-video-tool data-upload-url={withBase('/subir/')}>
+    <span class="caps mute">Herramienta</span>
+    <h1 class="title wide fit" style={`--fit: ${titleFit('Achicar videos')}`}>Achicar videos</h1>
+    <p>
+      Para que un reel o un video pese lo justo para la web antes de subirlo: queda con la misma resolución y el mismo
+      audio, y en pantalla se ve igual. Se hace en tu compu, sin subirse a ningún lado, y te lo bajás listo para subir.
+    </p>
+
+    <label class="drop" data-drop>
+      <input class="drop-input" type="file" accept=".mp4,.mov,.m4v,video/mp4,video/quicktime" multiple data-files />
+      <span class="drop-big">Arrastrá el video acá</span>
+      <span class="caps mute">o tocá para elegirlo · MP4 o MOV · podés poner varios</span>
+    </label>
+
+    <div class="shrink-status" aria-live="polite" data-status hidden>
+      <p data-progress-text></p>
+      <progress max="1" value="0" data-progress></progress>
+    </div>
+    <ul class="shrink-out video-out" data-out></ul>
+
+    <p class="shrink-note mute">
+      Queda en MP4 (H.264) con calidad alta y pareja: en pantalla se ve igual y suele pesar entre un tercio y la mitad, así
+      arranca rápido en el celular. Si es 4K, pasa a 1080p, que es lo máximo que muestra la web. Funciona mejor en Chrome.
+      Mientras se achica, dejá esta pestaña abierta.
+    </p>
+    <noscript><p>Esta herramienta necesita JavaScript.</p></noscript>
+  </div>
+</Base>
+
+<script>
+  import { BlobSource, BufferTarget, Conversion, Input, MP4, Mp4OutputFormat, Output, QTFF, Quality, canEncodeVideo } from 'mediabunny';
+
+  // Calidad constante: cuanto más bajo, mejor y más pesado (de 0 a 51, como el CRF de ffmpeg). Ver arriba.
+  const QUANTIZER = 22;
+  // Si no se puede con calidad constante: por software, a 12 Mbps (18 si tiene más de 30 cuadros por segundo).
+  const SOFT_RATE = 12_000_000;
+  const SOFT_RATE_FAST = 18_000_000;
+  // Un MP4 que ya va a menos de 9 Mbps (13 con más de 30 cuadros) se deja como está: ya está liviano.
+  const LIGHT_RATE = 9_000_000;
+  const LIGHT_RATE_FAST = 13_000_000;
+  // Lado más largo: 1920 (un reel queda en 1080×1920). Más no se ve en la web.
+  const LONG_SIDE = 1920;
+  // Lo máximo que sube el editor.
+  const EDITOR_LIMIT = 20 * 1000 * 1000;
+
+  const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const tool = $('[data-video-tool]');
+  const drop = $<HTMLLabelElement>('[data-drop]');
+  const status = $('[data-status]');
+  const progressText = $('[data-progress-text]');
+  const progress = $<HTMLProgressElement>('[data-progress]');
+  const out = $<HTMLUListElement>('[data-out]');
+  const uploadUrl = tool.dataset.uploadUrl!;
+  let busy = false;
+
+  // MB como los cuenta la Mac (1.000.000 bytes), para que coincida con lo que ve Agustín en su compu.
+  const mb = (bytes: number) => `${(bytes / 1e6).toLocaleString('es', { maximumFractionDigits: 1 })} MB`;
+  const mbps = (bits: number) => `${(bits / 1e6).toLocaleString('es', { maximumFractionDigits: 0 })} Mbps`;
+  const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
+  const minutes = (s: number) => (s < 60 ? `${Math.max(1, Math.round(s))} s` : `${Math.round(s / 60)} min`);
+
+  /** Un error con un mensaje para mostrarle a Agustín tal cual. */
+  class Problem extends Error {}
+
+  type Result = { blob: Blob; kept: false } | { blob: File; kept: true; rate: number };
+
+  async function shrink(file: File, onProgress: (share: number) => void): Promise<Result> {
+    const input = new Input({ formats: [MP4, QTFF], source: new BlobSource(file) });
+    try {
+      const video = await input.getPrimaryVideoTrack().catch(() => null);
+      if (!video) throw new Problem('no se pudo leer: tiene que ser un MP4 o un MOV');
+      const duration = await input.computeDuration();
+      const { averagePacketRate: fps } = await video.computePacketStats(120);
+      const fast = fps > 32;
+      // Los HDR (como graba el iPhone) saldrían con colores lavados: mejor exportarlos desde el programa de edición.
+      if (await video.hasHighDynamicRange()) {
+        throw new Problem('es un video HDR (como los que graba el iPhone): exportalo en SDR (Rec. 709) desde tu programa de edición');
+      }
+      const width = await video.getDisplayWidth();
+      const height = await video.getDisplayHeight();
+      const scale = Math.min(1, LONG_SIDE / Math.max(width, height));
+      const current = (file.size * 8) / duration;
+      const isAvcMp4 = /\.(mp4|m4v)$/i.test(file.name) && Boolean((await video.getCodecParameterString())?.startsWith('avc'));
+      if (scale === 1 && isAvcMp4 && current <= (fast ? LIGHT_RATE_FAST : LIGHT_RATE)) return { blob: file, kept: true, rate: current };
+      const size = scale < 1 ? (width >= height ? { width: even(width * scale) } : { height: even(height * scale) }) : {};
+      const check = { width: Math.round(width * scale), height: Math.round(height * scale), frameRate: fps };
+      const constant = new Quality({ quantizer: QUANTIZER });
+      const soft = new Quality({ bitrate: fast ? SOFT_RATE_FAST : SOFT_RATE });
+      const encoding = (await canEncodeVideo('avc', { ...check, quality: constant }))
+        ? { quality: constant }
+        : (await canEncodeVideo('avc', { ...check, quality: soft, hardwareAcceleration: 'prefer-software' }))
+          ? { quality: soft, hardwareAcceleration: 'prefer-software' as const }
+          : null;
+      if (!encoding) throw new Problem('este navegador no puede achicarlo bien: abrí esta página en Chrome');
+      const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() });
+      const conversion = await Conversion.init({
+        input,
+        output,
+        tracks: 'primary',
+        video: { codec: 'avc', forceTranscode: true, ...encoding, ...size },
+      });
+      const hadAudio = Boolean(await input.getPrimaryAudioTrack());
+      if (!conversion.isValid || (hadAudio && !conversion.utilizedTracks.some((t) => t.isAudioTrack()))) {
+        throw new Problem('no se pudo pasar el audio: exportalo desde tu programa en MP4 (H.264 con audio AAC)');
+      }
+      conversion.onProgress = onProgress;
+      await conversion.execute();
+      const blob = new Blob([output.target.buffer!], { type: 'video/mp4' });
+      // Si casi no bajó, conviene subir el original (es MP4 y ya está bien comprimido).
+      if (isAvcMp4 && scale === 1 && blob.size > file.size * 0.85) return { blob: file, kept: true, rate: current };
+      return { blob, kept: false };
+    } finally {
+      input.dispose();
+    }
+  }
+
+  function show(file: File, result: Result) {
+    const li = document.createElement('li');
+    const name = `${file.name.replace(/\.[^.]+$/, '') || 'video'}.mp4`;
+    const info = document.createElement('p');
+    if (result.kept) {
+      info.textContent = `${file.name}: ya está liviano (${mb(file.size)}, ${mbps(result.rate)}). Subilo como está.`;
+      li.append(info);
+    } else {
+      const a = document.createElement('a');
+      a.className = 'btn solid caps';
+      a.href = URL.createObjectURL(result.blob);
+      a.download = name;
+      a.textContent = `Descargar ${name}`;
+      const saved = Math.round((1 - result.blob.size / file.size) * 100);
+      info.textContent = `${file.name}: de ${mb(file.size)} a ${mb(result.blob.size)}${saved > 0 ? ` (${saved}% menos)` : ''}.`;
+      li.append(a, info);
+    }
+    const next = document.createElement('p');
+    next.className = 'mute';
+    if (result.blob.size <= EDITOR_LIMIT) {
+      next.textContent = 'Pesa menos de 20 MB: subilo directo en el editor.';
+    } else {
+      next.append('Pesa más de 20 MB: subilo en ');
+      const link = document.createElement('a');
+      link.href = uploadUrl;
+      link.textContent = 'Subir videos';
+      next.append(link, ' y después elegilo en el editor.');
+    }
+    li.append(next);
+    out.append(li);
+  }
+
+  async function run(list: FileList | File[]) {
+    const files = [...list].filter((f) => f.type.startsWith('video/') || /\.(mp4|mov|m4v)$/i.test(f.name));
+    if (busy || files.length === 0) return;
+    busy = true;
+    drop.classList.add('is-busy');
+    status.hidden = false;
+    // Que la compu no se duerma a mitad de camino (si el navegador lo permite).
+    const lock = await navigator.wakeLock?.request('screen').catch(() => null);
+    let done = 0;
+    for (const [i, file] of files.entries()) {
+      const label = files.length > 1 ? `${i + 1} de ${files.length}: ` : '';
+      const started = performance.now();
+      progress.value = 0;
+      progressText.textContent = `Achicando ${label}${file.name}…`;
+      try {
+        const result = await shrink(file, (share) => {
+          progress.value = share;
+          const elapsed = (performance.now() - started) / 1000;
+          const left = share > 0.03 ? ` · faltan unos ${minutes((elapsed / share) * (1 - share))}` : '';
+          progressText.textContent = `Achicando ${label}${file.name}: ${Math.round(share * 100)}%${left}`;
+        });
+        show(file, result);
+        done++;
+      } catch (error) {
+        const li = document.createElement('li');
+        const p = document.createElement('p');
+        p.textContent = `${file.name}: ${error instanceof Problem ? error.message : 'no se pudo achicar. Probá con Chrome o exportalo de nuevo en MP4 (H.264).'}`;
+        li.append(p);
+        out.append(li);
+        if (!(error instanceof Problem)) console.error(error);
+      }
+    }
+    await lock?.release().catch(() => {});
+    progress.value = 1;
+    progressText.textContent =
+      done === files.length ? (done === 1 ? 'Listo.' : `Listo: ${done} videos.`) : `Listo, pero ${files.length - done} no se pudieron achicar (mirá abajo).`;
+    drop.classList.remove('is-busy');
+    busy = false;
+  }
+
+  const input = $<HTMLInputElement>('[data-files]');
+  input.addEventListener('change', () => {
+    if (input.files) void run(input.files);
+    input.value = '';
+  });
+  // Arrastrar y soltar: el recuadro se marca mientras el video está encima.
+  drop.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    drop.classList.add('is-over');
+  });
+  drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('is-over');
+    if (e.dataTransfer?.files) void run(e.dataTransfer.files);
+  });
+</script>

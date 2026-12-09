@@ -7,6 +7,7 @@
 import Base from '../layouts/Base.astro';
 import GitHubKey from '../components/GitHubKey.astro';
 import { MAX_VIDEO_MB, REPO } from '../config';
+import { withBase } from '../lib/format';
 import { titleFit } from '../lib/optical';
 ---
 
@@ -17,6 +18,10 @@ import { titleFit } from '../lib/optical';
     <p>
       Para los MP4 de más de 20 MB, que el editor no sube. Arrastrá el video acá: queda guardado en tu web y después lo
       elegís en el editor como cualquier otro.
+    </p>
+    <p class="mute">
+      Antes, achicalo en <a href={withBase('/achicar-video/')}>Achicar videos</a>: se ve igual, pesa la mitad o menos y
+      arranca más rápido.
     </p>
 
     <GitHubKey />

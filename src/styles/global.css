@@ -1494,6 +1494,24 @@ a.short:focus-visible img {
   font-size: 15px;
 }
 
+/* ---------- Achicar videos (herramienta para Agustín, /achicar-video/) ---------- */
+
+.video-out li {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.video-out p {
+  margin: 0;
+}
+/* Links sueltos en el texto de las herramientas (por ejemplo, a Subir videos). */
+.shrink p > a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---------- Subir videos (herramienta para Agustín, /subir/) ---------- */
 
 .upload-main {
