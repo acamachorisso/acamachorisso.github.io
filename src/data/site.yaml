@@ -8,10 +8,9 @@ hero_video: /videos/inicio.mp4
 hero_poster: /src/assets/site/inicio-poster.jpg
 showreel: src/content/videos/showreel.yaml
 bio_short: >-
-  Soy Agustín Camacho, fotógrafo y filmmaker uruguayo especializado en crear
-  piezas audiovisuales con enfoque narrativo y mirada cinematográfica,
-  desarrollando proyectos de forma completa desde la preproducción hasta la
-  postproducción.
+  Fotógrafo y filmmaker uruguayo especializado en crear piezas audiovisuales con
+  enfoque narrativo y mirada cinematográfica, desarrollando proyectos de forma
+  completa desde la preproducción hasta la postproducción.
 about_background: /src/assets/site/img-2342-6.jpg
 videos_cover: /src/assets/site/frame-portada-yt-1.jpg
 photos_cover: /src/assets/site/img-2682.jpg
