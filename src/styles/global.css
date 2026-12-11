@@ -61,11 +61,19 @@ video {
 button {
   font: inherit;
   color: inherit;
+  /* Dos toques rápidos en un botón (por ejemplo, las flechas del visor) no agrandan la página en el iPhone. */
+  touch-action: manipulation;
 }
 
 :focus-visible {
   outline: 2px solid var(--fg);
   outline-offset: 4px;
+}
+/* <main> recibe el foco con "Saltar al contenido" y, en el iPhone, al cerrar el visor o el menú (Safari le devuelve
+   el foco a lo último tocado). Un recuadro alrededor de toda la página no ayuda: se veía como una línea doble debajo
+   del menú y otra gruesa sobre el pie (lo reportó Agustín el 11/12). */
+main:focus {
+  outline: none;
 }
 
 /* Lo que se oculta con el atributo hidden queda oculto aunque su clase le dé otro display. */
@@ -1087,6 +1095,10 @@ a.short:focus-visible img {
 }
 .viewer::backdrop {
   background: rgba(5, 5, 5, 0.97);
+}
+/* En el visor, dos toques rápidos no hacen zoom en la página (quedaba agrandada hasta cerrar con la X). */
+.viewer {
+  touch-action: manipulation;
 }
 .viewer-stage {
   flex: 1;
